@@ -6,6 +6,7 @@
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QRegularExpression>
 #include <QSpacerItem>
 #include <QTableWidget>
 
@@ -101,8 +102,8 @@ void EthernetInfoWidget::createWidgets() {
 void EthernetInfoWidget::setupWidgets() {
 
 	QString ipRange = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
-	QRegExp ipRegex("^" + ipRange + "\\." + ipRange + "\\." + ipRange + "\\." +
-					ipRange + "$");
+	QRegularExpression ipRegex("^" + ipRange + "\\." + ipRange + "\\." +
+							 "\\." + ipRange + "\\." + ipRange + "$");
 
 	m_pValidateControls->push_back(m_Ip1);
 	m_pValidateControls->push_back(m_pSm1);

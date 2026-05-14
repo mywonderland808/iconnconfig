@@ -9,6 +9,7 @@
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QRegularExpressionValidator>
 #include <QSignalMapper>
 #include <QTimer>
 #include <QWidget>
@@ -47,7 +48,7 @@ class EthernetInfoWidget : public QWidget {
 
 	QSignalMapper *iPAddressInputSignalMapper = nullptr;
 
-	QRegExpValidator *regValidator = nullptr;
+	QRegularExpressionValidator *regValidator = nullptr;
 
 	QGridLayout *m_pRootLayout = nullptr;
 	QGridLayout *m_pStaticLayout = nullptr;

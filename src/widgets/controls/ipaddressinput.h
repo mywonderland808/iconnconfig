@@ -3,6 +3,7 @@
 
 #include <QLineEdit>
 #include <QObject>
+#include <QRegularExpression>
 
 class IPAddressInput : public QLineEdit {
 	Q_OBJECT
@@ -13,7 +14,7 @@ public:
 
 private:
 	QString m_sIpRange;
-	QRegExp m_IpRegex;
+	QRegularExpression m_IpRegex;
 	bool m_bValid = false;
 
 private slots:

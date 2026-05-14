@@ -127,7 +127,7 @@ bool writeSettingsXml(QIODevice &device, const QMap<QString, QVariant> &map)
 	// from the QStringList of QMap.keys() into a tree-like structure
 	foreach (const QString &unsplitKey, map.keys())
 	{
-		QStringList segs = unsplitKey.split("/", QString::SkipEmptyParts);
+		QStringList segs = unsplitKey.split("/", Qt::SkipEmptyParts);
 		QString val = map[unsplitKey].toString();
 
 		XmlNode *cur = root;

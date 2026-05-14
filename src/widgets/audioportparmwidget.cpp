@@ -5,13 +5,16 @@
 #include "ui_audioportparmwidget.h"
 
 #include <QMessageBox>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 
 AudioPortParmWidget::AudioPortParmWidget(
 	std::shared_ptr<RetSetAudioPortParm> retSetAudioPortParm, QWidget *parent)
 	: QWidget(parent), ui(new Ui::AudioPortParmWidget),
 	  m_pRetSetAudioPortParm(retSetAudioPortParm) {
 	ui->setupUi(this);
-	m_pRegExpValidator = new QRegExpValidator(QRegExp("[0-9a-zA-Z -_]+"));
+	m_pRegExpValidator = new QRegularExpressionValidator(
+		QRegularExpression("[0-9a-zA-Z -_]+"));
 	setData();
 	m_pUpdateTimer = new QTimer();
 	m_pUpdateTimer->setSingleShot(true);

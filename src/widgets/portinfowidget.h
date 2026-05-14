@@ -2,7 +2,7 @@
 #define PORTINFOWIDGET_H
 
 #include "../sysex/retsetmidiportinfo.h"
-#include <QRegExpValidator>
+#include <QRegularExpressionValidator>
 #include <QTimer>
 #include <QWidget>
 
@@ -23,7 +23,7 @@ class PortInfoWidget : public QWidget {
 	std::shared_ptr<RetSetMidiPortInfo> m_pMidiPortInfo;
 	void createConnections();
 	QTimer *m_pUpdateTimer = nullptr;
-	QRegExpValidator *m_pRegExValidator = nullptr;
+	QRegularExpressionValidator *m_pRegExValidator = nullptr;
 
   public slots:
 	void portNameChanged();

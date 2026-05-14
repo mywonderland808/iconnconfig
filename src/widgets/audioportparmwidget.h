@@ -4,7 +4,7 @@
 #include "../sysex/retsetaudiodeviceparm.h"
 #include "../sysex/retsetaudioportparm.h"
 
-#include <QRegExpValidator>
+#include <QRegularExpressionValidator>
 #include <QTimer>
 #include <QWidget>
 
@@ -28,7 +28,7 @@ class AudioPortParmWidget : public QWidget {
   private:
 	Ui::AudioPortParmWidget *ui;
 	QTimer *m_pUpdateTimer = nullptr;
-	QRegExpValidator *m_pRegExpValidator = nullptr;
+	QRegularExpressionValidator *m_pRegExpValidator = nullptr;
 
 	std::shared_ptr<RetSetAudioPortParm> m_pRetSetAudioPortParm;
 	std::shared_ptr<RetSetAudioDeviceParm> m_pRetSetAudioDeviceParm;

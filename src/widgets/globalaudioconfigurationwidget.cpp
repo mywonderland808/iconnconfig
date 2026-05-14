@@ -86,12 +86,12 @@ void GlobalAudioConfigurationWidget::loadData() {
 
 void GlobalAudioConfigurationWidget::createConnections() {
 	connect(ui->m_pCbCurrentAudioFramesBuffered,
-			QOverload<const QString &>::of(&QComboBox::currentIndexChanged),
+			&QComboBox::currentTextChanged,
 			this, [=](const QString &text) {
 				valueEdited(ui->m_pCbCurrentAudioFramesBuffered, text);
 			});
 	connect(ui->m_pCbCurrentSyncFactor,
-			QOverload<const QString &>::of(&QComboBox::currentIndexChanged),
+			&QComboBox::currentTextChanged,
 			this, [=](const QString &text) {
 				valueEdited(ui->m_pCbCurrentSyncFactor, text);
 			});

@@ -21,7 +21,7 @@
 #include <unistd.h> // for pipe()
 
 #include <QCloseEvent>
-#include <QDesktopWidget>
+#include <QActionGroup>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>

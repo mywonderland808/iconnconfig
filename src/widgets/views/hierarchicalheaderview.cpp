@@ -29,6 +29,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <QAbstractItemModel>
 #include <QPainter>
 #include <QPointer>
+#include <QTransform>
 #include <iostream>
 
 class HierarchicalHeaderView::private_data {
@@ -68,7 +69,8 @@ class HierarchicalHeaderView::private_data {
 			int childCount = curentIndex.model()->columnCount(curentIndex);
 			if (childCount) {
 				for (int i = 0; i < childCount; ++i) {
-					QModelIndex res(findLeaf(curentIndex.child(0, i),
+					QModelIndex res(findLeaf(
+						curentIndex.model()->index(0, i, curentIndex),
 											 sectionIndex, curentLeafIndex));
 					if (res.isValid())
 						return res;
@@ -101,7 +103,8 @@ class HierarchicalHeaderView::private_data {
 			int childCount = curentIndex.model()->columnCount(curentIndex);
 			if (childCount) {
 				for (int i = 0; i < childCount; ++i) {
-					res += searchLeafs(curentIndex.child(0, i));
+					res += searchLeafs(
+						curentIndex.model()->index(0, i, curentIndex));
 				}
 			} else {
 				res.push_back(curentIndex);
@@ -115,7 +118,8 @@ class HierarchicalHeaderView::private_data {
 		if (searchedIndex.isValid()) {
 			int childCount = searchedIndex.model()->columnCount(searchedIndex);
 			for (int i = 0; i < childCount; ++i) {
-				leafs += searchLeafs(searchedIndex.child(0, i));
+				leafs += searchLeafs(
+					searchedIndex.model()->index(0, i, searchedIndex));
 			}
 		}
 		return leafs;
@@ -214,9 +218,9 @@ class HierarchicalHeaderView::private_data {
 		if (cellIndex.data(Qt::UserRole).isValid()) {
 			hv->style()->drawControl(QStyle::CE_HeaderSection, &uniopt, painter,
 									 hv);
-			QMatrix m;
-			m.rotate(-90);
-			painter->setWorldMatrix(m, true);
+			QTransform transform;
+			transform.rotate(-90);
+			painter->setWorldTransform(transform, true);
 			QRect new_r(0, 0, r.height(), r.width());
 			new_r.moveCenter(QPoint(-r.center().y(), r.center().x()));
 			uniopt.rect = new_r;
@@ -276,9 +280,9 @@ class HierarchicalHeaderView::private_data {
 		if (cellIndex.data(Qt::UserRole).isValid()) {
 			hv->style()->drawControl(QStyle::CE_HeaderSection, &uniopt, painter,
 									 hv);
-			QMatrix m;
-			m.rotate(-90);
-			painter->setWorldMatrix(m, true);
+			QTransform transform;
+			transform.rotate(-90);
+			painter->setWorldTransform(transform, true);
 			QRect new_r(0, 0, r.height(), r.width());
 			new_r.moveCenter(QPoint(-r.center().y(), r.center().x()));
 			uniopt.rect = new_r;

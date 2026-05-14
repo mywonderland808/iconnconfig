@@ -12,8 +12,8 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = iconnconfig
 TEMPLATE = app
 
-CONFIG += c++14
-QMAKE_CXXFLAGS += -std=c++14
+CONFIG += c++17
+QMAKE_CXXFLAGS += -std=c++17
 
 # option for building a debian package
 build_deb {
