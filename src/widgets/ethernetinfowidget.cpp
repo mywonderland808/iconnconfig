@@ -103,7 +103,7 @@ void EthernetInfoWidget::setupWidgets() {
 
 	QString ipRange = "(?:[0-1]?[0-9]?[0-9]|2[0-4][0-9]|25[0-5])";
 	QRegularExpression ipRegex("^" + ipRange + "\\." + ipRange + "\\." +
-							 "\\." + ipRange + "\\." + ipRange + "$");
+							 ipRange + "\\." + ipRange + "$");
 
 	m_pValidateControls->push_back(m_Ip1);
 	m_pValidateControls->push_back(m_pSm1);

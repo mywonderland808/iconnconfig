@@ -4,6 +4,26 @@ Linux based configuration utility for IConnectivity interfaces. MIDI and Audio c
 Since the SysEx interface is very well documented by iConnectivity, most of the functionality is implemented.
 The extensions (Command Version Number 2) - presumably for the newer devices - are not implemented, because such a device is not available to me.
 
+## Maintained fork (Qt6 / mio10)
+
+This fork is based on Holger Dehnhardt's original (MIT licensed) and the
+`regebro-qt6` branch from <https://codeberg.org/regebro/IConnConfig>, which
+ports the code to Qt6. It also fixes SysEx replies being mixed up between
+commands, the device-selection table columns, and a Qt6 incompatibility in the
+external `PKControls` widgets.
+
+Build on Qt6 (Qt 6.12 and GCC 16 verified):
+
+```bash
+./scripts/setup-pkcontrols.sh   # clones ../PKControls and applies patches/PKControls-qt6.patch
+qmake6 iConnConfig.pro
+make -j$(nproc)
+./iconnconfig
+```
+
+`PKControls` must live in a sibling directory (`../PKControls`) because the
+qmake project includes `*.pri` files from there.
+
 # newer devices
 This utility supports devices with the command version 1.0. For newer devices there is an command line utility here on codeberg: https://codeberg.org/pmatilai/mioctl
 

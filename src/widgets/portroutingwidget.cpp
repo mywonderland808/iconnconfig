@@ -1,8 +1,11 @@
 #include "portroutingwidget.h"
+#include "../sysex/communicationexception.h"
 #include "../sysex/getmidiinfo.h"
 #include "../sysex/getmidiportroute.h"
+#include "../sysex/protocolexception.h"
 
 #include <QLabel>
+#include <iostream>
 #include <sstream>
 
 PortRoutingWidget::PortRoutingWidget(Device *device, int portNumber,
@@ -89,8 +92,22 @@ void PortRoutingWidget::retrieveData() {
 		std::make_shared<GetMidiPortRoute>(device);
 	getMidiPortRoute->setDebug(false);
 	getMidiPortRoute->setPortNumer(portNumber);
-	m_pMidiPortRoute = std::dynamic_pointer_cast<RetSetMidiPortRoute>(
-		getMidiPortRoute->querySmart());
+	try {
+		m_pMidiPortRoute = std::dynamic_pointer_cast<RetSetMidiPortRoute>(
+			getMidiPortRoute->querySmart());
+	} catch (CommunicationException *ce) {
+		std::cerr << "PortRoutingWidget: " << ce->getErrorMessage() << std::endl;
+		return;
+	} catch (ProtocolException *pe) {
+		std::cerr << "PortRoutingWidget: " << pe->getErrorMessage() << std::endl;
+		return;
+	} catch (CommunicationException &ce) {
+		std::cerr << "PortRoutingWidget: " << ce.getErrorMessage() << std::endl;
+		return;
+	} catch (ProtocolException &pe) {
+		std::cerr << "PortRoutingWidget: " << pe.getErrorMessage() << std::endl;
+		return;
+	}
 	m_pMidiPortRoute->setTotalNumberOfPorts(
 		device->getMidiInfo()->getMidiPorts());
 	m_pMidiPortRoute->setDebug(false);
@@ -98,6 +115,8 @@ void PortRoutingWidget::retrieveData() {
 }
 
 void PortRoutingWidget::loadData() {
+	if (!m_pMidiPortRoute)
+		return;
 	std::vector<std::vector<PortButton *>>::iterator lineIt;
 	for (lineIt = buttonLines->begin(); lineIt != buttonLines->end();
 		 ++lineIt) {

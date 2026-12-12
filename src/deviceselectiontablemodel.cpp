@@ -5,6 +5,23 @@
 #include <QString>
 #include <QtGui>
 
+namespace {
+QString deviceNameOrDefault(const std::shared_ptr<Device> &device) {
+	std::string name = device->getDeviceName();
+	if (!name.empty())
+		return QString::fromStdString(name);
+	return QString("Device (PID %1)")
+		.arg(static_cast<int>(device->getProductId()->getLongValue()));
+}
+
+QString modelNameOrDefault(const std::shared_ptr<Device> &device) {
+	std::string name = device->getModelName();
+	if (!name.empty())
+		return QString::fromStdString(name);
+	return QString("iConnectivity");
+}
+} // namespace
+
 DeviceSelectionTableModel::DeviceSelectionTableModel(Devices *devices) {
 	for (Devices::iterator it = devices->begin(); it != devices->end(); ++it)
 		m_pTableData.push_back(it->second);
@@ -17,7 +34,7 @@ int DeviceSelectionTableModel::rowCount(const QModelIndex &parent
 
 int DeviceSelectionTableModel::columnCount(const QModelIndex &parent
 										   __attribute__((unused))) const {
-	return 3;
+	return 4;
 }
 
 QVariant DeviceSelectionTableModel::data(const QModelIndex &index,
@@ -27,16 +44,18 @@ QVariant DeviceSelectionTableModel::data(const QModelIndex &index,
 			m_pTableData.at(static_cast<unsigned long>(index.row()));
 		switch (index.column()) {
 		case 0:
-			return QString(current->getDeviceName().c_str());
+			return QVariant(); // checkbox only
 		case 1:
-			return QString(current->getModelName().c_str());
+			return deviceNameOrDefault(current);
 		case 2:
+			return modelNameOrDefault(current);
+		case 3:
 			return current->getSerialNumberString() != ""
-					   ? QString(current->getSerialNumberString().c_str())
+					   ? QString::fromStdString(current->getSerialNumberString())
 					   : QString::number(
 							 current->getSerialNumber()->getLongValue());
 		default:
-			return QVariant::Invalid;
+			return QVariant();
 		}
 	}
 	if ((role == Qt::CheckStateRole) && (index.column() == 0)) {

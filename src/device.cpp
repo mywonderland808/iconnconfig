@@ -201,6 +201,17 @@ BYTE_VECTOR *Device::retrieveSysex() {
 						  << std::endl;
 			y++;
 		}
+		// Ignore replies to earlier commands: the device echoes the
+		// transaction ID in bytes 12-13 of the SysEx message.
+		BYTE_VECTOR *sent = getLastSendMessage();
+		if (data->size() > 13 && sent && sent->size() > 13 &&
+			(data->at(12) != sent->at(12) || data->at(13) != sent->at(13))) {
+#ifdef __MIO_DEBUG__
+			std::cout << "skipping answer with mismatched transaction id"
+					  << std::endl;
+#endif
+			data->clear();
+		}
 	}
 #ifdef __RTMIDI_DEBUG__
 	std::cout << "delay: " << i << std::endl;

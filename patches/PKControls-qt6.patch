@@ -1,0 +1,26 @@
+diff --git a/pkdial.cpp b/pkdial.cpp
+index 3253f61..90bbcd1 100644
+--- a/pkdial.cpp
++++ b/pkdial.cpp
+@@ -373,7 +373,7 @@ void PKDial::setMinimum(float fMinimum) {
+ void PKDial::wheelEvent(QWheelEvent *event) {
+ 	QPoint numDegrees = event->angleDelta() / 8;
+ 
+-	if (!m_DialPath.contains(event->pos()))
++	if (!m_DialPath.contains(event->position().toPoint()))
+ 		return;
+ 
+ 	bool pageStep =
+diff --git a/pkslider.cpp b/pkslider.cpp
+index 52cc40e..0c96690 100644
+--- a/pkslider.cpp
++++ b/pkslider.cpp
+@@ -123,7 +123,7 @@ void PKSlider::setColorKnob(const QColor &ColorSurface) {
+ void PKSlider::wheelEvent(QWheelEvent *event) {
+ 	QPoint numDegrees = event->angleDelta() / 8;
+ 
+-	if (!m_RectBounds.contains(event->pos()))
++	if (!m_RectBounds.contains(event->position().toPoint()))
+ 		return;
+ 
+ 	bool pageStep =

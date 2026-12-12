@@ -14,8 +14,6 @@ DeviceDetection::DeviceDetection(QWidget *parent)
 	connect(this, SIGNAL(openDefaultDevice()), parent,
 			SLOT(openDefaultDevice()));
 	m_pUi->setupUi(this);
-	m_pUi->tableView->horizontalHeader()->setSectionResizeMode(
-		QHeaderView::ResizeToContents);
 	readSettings();
 	detectionProcessor = new DeviceDetectionProcessor(this);
 	QTimer::singleShot(1000, this, SLOT(startDeviceDetection()));
@@ -42,6 +40,10 @@ void DeviceDetection::startDeviceDetection() {
 		new DeviceSelectionTableModel(devices);
 	m_pUi->tableView->setModel(deviceModel);
 	m_pUi->tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
+	m_pUi->tableView->horizontalHeader()->setSectionResizeMode(
+		QHeaderView::Stretch);
+	m_pUi->tableView->verticalHeader()->hide();
+	m_pUi->tableView->resizeColumnsToContents();
 }
 
 void DeviceDetection::on_buttonBox_accepted() {

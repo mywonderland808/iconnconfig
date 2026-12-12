@@ -25,7 +25,7 @@
 #define SYSEX_START 0xf0
 #define SYSEX_END 0xf7
 #define WAIT_TIME 10
-#define WAIT_LOOPS 20
+#define WAIT_LOOPS 50
 #define MIDI_CHANNELS 16
 
 #define BYTE_VECTOR std::vector<unsigned char>
