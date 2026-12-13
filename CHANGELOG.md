@@ -65,3 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## Earlier versions
 
 See [HISTORY.md](HISTORY.md) for upstream notes and the development timeline.
+
+[0.6]: https://github.com/mywonderland808/iconnconfig/compare/v0.5...v0.6
+[0.5]: https://github.com/mywonderland808/iconnconfig/releases/tag/v0.5
+
