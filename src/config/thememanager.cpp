@@ -110,6 +110,19 @@ void ensureGnomeMonitor() {
 			ThemeManager::mode() == ThemeManager::System)
 			ThemeManager::apply();
 	});
+	// Stop the watcher before Qt destroys the QProcess child at shutdown,
+	// otherwise a still-running gsettings process triggers a warning.
+	QObject::connect(qApp, &QCoreApplication::aboutToQuit, monitor,
+	                 [monitor]() {
+		                 if (monitor->state() == QProcess::NotRunning)
+			                 return;
+		                 monitor->terminate();
+		                 if (!monitor->waitForFinished(1000))
+		                 {
+			                 monitor->kill();
+			                 monitor->waitForFinished();
+		                 }
+	                 });
 	monitor->start(QStringLiteral("gsettings"),
 				   {QStringLiteral("monitor"),
 					QStringLiteral("org.gnome.desktop.interface"),
