@@ -153,13 +153,22 @@ unsigned long DeviceDetectionProcessor::detectDevices() {
 					if (devices->find(serialNumber) == devices->end()) {
 						unsigned int productId = static_cast<unsigned int>(
 							MIDI::byteJoin7bit(message, 5, 2));
-						Device *device =
-							new Device(j, i, serialNumber, productId);
-						devices->insert(
-							std::pair<long, Device *>(serialNumber, device));
-						std::cout << "... and added to list of devices"
-								  << std::endl;
-						bDeviceFound = true;
+						try {
+							Device *device =
+								new Device(j, i, serialNumber, productId);
+							devices->insert(
+								std::pair<long, Device *>(serialNumber, device));
+							std::cout << "... and added to list of devices"
+									  << std::endl;
+							bDeviceFound = true;
+						} catch (CommunicationException *ce) {
+							std::cerr << ce->getErrorMessage() << std::endl;
+							std::cerr << "Device did not answer, skipping"
+									  << std::endl;
+						} catch (...) {
+							std::cerr << "Device could not be opened, skipping"
+									  << std::endl;
+						}
 					} else
 						std::cout << "... but it's already recognized"
 								  << std::endl;

@@ -44,6 +44,9 @@ Device::Device(unsigned int inPortNumber, unsigned int outPortNumber,
 	this->m_pProductId = new MIDISysexValue(productId, 2);
 	this->debug = true;
 	this->m_pInformationTree = new DeviceStructure;
+	// Always valid, even if queryDeviceInfo() fails before
+	// requestMidiPortInfos() gets a chance to allocate it.
+	this->m_pMidiPortInfos = new MidiPortInfos;
 	try {
 		connect();
 	} catch (CommunicationException *e) {
@@ -60,16 +63,19 @@ Device::Device(Device *device)
 Device::~Device() {
 	disconnect();
 
-	MidiPortInfos::iterator it;
-	for (it = m_pMidiPortInfos->begin(); it != m_pMidiPortInfos->end(); it++) {
-		std::vector<std::shared_ptr<RetSetMidiPortInfo>> *v = it->second;
-		v->clear();
-		delete v;
+	if (m_pMidiPortInfos) {
+		for (MidiPortInfos::iterator it = m_pMidiPortInfos->begin();
+			 it != m_pMidiPortInfos->end(); ++it) {
+			std::vector<std::shared_ptr<RetSetMidiPortInfo>> *v = it->second;
+			v->clear();
+			delete v;
+		}
+		m_pMidiPortInfos->clear();
+		delete m_pMidiPortInfos;
+		m_pMidiPortInfos = nullptr;
 	}
-	m_pMidiPortInfos->clear();
-	delete m_pMidiPortInfos;
-	m_pMidiPortInfos = nullptr;
-	m_pInformationTree->clear();
+	if (m_pInformationTree)
+		m_pInformationTree->clear();
 	delete m_pInformationTree;
 
 	delete m_pSaveRestoreList;

@@ -651,8 +651,11 @@ bool MioMain::readDevicesFromSettings() {
 	devices->clear();
 	QSettings *settings = Configuration::getInstance().getSettings();
 	int size = settings->beginReadArray("Devices");
-	if (size == 0)
+	if (size == 0) {
+		settings->endArray();
+		delete settings;
 		return false;
+	}
 	for (int i = 0; i < size; ++i) {
 		std::shared_ptr<Device> device = nullptr;
 		settings->setArrayIndex(i);
