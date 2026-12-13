@@ -1,0 +1,28 @@
+---
+# Style matching the existing codebase. Only changed lines are formatted
+# (via git-clang-format), so this stays close to the current source style.
+Language: Cpp
+BasedOnStyle: Microsoft
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  BeforeLambdaBody: false
+AllowShortLambdasOnASingleLine: None
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 80
+PointerAlignment: Right
+ReferenceAlignment: Right
+DerivePointerAlignment: false
+BreakBeforeBinaryOperators: All
+SortIncludes: false
+IncludeBlocks: Preserve
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+SpaceBeforeParens: ControlStatements
+FixNamespaceComments: false
+IndentCaseLabels: false
+...

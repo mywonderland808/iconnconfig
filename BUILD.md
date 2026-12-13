@@ -84,6 +84,31 @@ cmake --build --preset screenshots
 ./build-screenshots/iconnconfig --screenshots /tmp/iconnconfig-shots
 ```
 
+## Code style and analysis
+
+Source formatting uses `clang-format`, configured by `.clang-format`. The
+`format` target relies on `git-clang-format`, which formats only the lines
+changed since `HEAD` (the working tree). This keeps formatting diffs scoped
+to new or edited code instead of rewriting the whole project:
+
+```bash
+cmake --build build --target format        # apply to changed lines
+cmake --build build --target format-check  # fail if changed lines need formatting
+```
+
+To include formatting of the most recent commit as well, configure with
+`-DICONNCONFIG_FORMAT_BASE=HEAD~1`. Both targets are skipped with a message
+if clang-format is not installed.
+
+Static analysis with `clang-tidy` is opt-in and configured by `.clang-tidy`:
+
+```bash
+cmake -S . -B build -DICONNCONFIG_ENABLE_CLANG_TIDY=ON
+cmake --build build
+```
+
+This also writes `build/compile_commands.json` for editor tooling.
+
 ## Packaging
 
 CPack produces distro-neutral archives that need no distro-specific

@@ -1,0 +1,16 @@
+---
+# Opt-in static analysis: cmake -S . -B build -DICONNCONFIG_ENABLE_CLANG_TIDY=ON
+# Kept deliberately small so legacy code does not drown in diagnostics.
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -performance-unnecessary-value-param
+WarningsAsErrors: ''
+HeaderFilterRegex: 'src/.*'
+FormatStyle: file
+...

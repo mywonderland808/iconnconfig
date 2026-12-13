@@ -15,6 +15,11 @@ set(CMAKE_AUTORCC ON)
 
 option(ICONNCONFIG_ENABLE_SCREENSHOTS
        "Build the developer-only --screenshots harness" OFF)
+option(ICONNCONFIG_ENABLE_CLANG_TIDY
+       "Run clang-tidy during compilation (opt-in)" OFF)
+
+# Needed by clang-tidy and editor tooling.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 find_package(PkgConfig REQUIRED)
@@ -76,6 +81,13 @@ if(ICONNCONFIG_ENABLE_SCREENSHOTS)
     target_compile_definitions(iconnconfig PRIVATE ICONNCONFIG_SCREENSHOTS)
 endif()
 
+if(ICONNCONFIG_ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXECUTABLE NAMES clang-tidy REQUIRED)
+    set_target_properties(iconnconfig PROPERTIES
+        CXX_CLANG_TIDY
+        "${CLANG_TIDY_EXECUTABLE};--config-file=${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy")
+endif()
+
 # --- Install -------------------------------------------------------------
 include(GNUInstallDirs)
 
@@ -98,6 +110,38 @@ if(NOT TARGET uninstall)
     add_custom_target(uninstall
         COMMAND ${CMAKE_COMMAND} -P
                 ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake)
+endif()
+
+# --- Code style: format only changed lines -------------------------------
+# git-clang-format limits formatting to lines touched by a change, so the
+# legacy code base is not rewritten in one large diff.
+find_program(CLANG_FORMAT_EXECUTABLE NAMES clang-format)
+find_program(GIT_CLANG_FORMAT_EXECUTABLE NAMES git-clang-format)
+
+if(CLANG_FORMAT_EXECUTABLE AND GIT_CLANG_FORMAT_EXECUTABLE)
+    set(ICONNCONFIG_FORMAT_BASE "HEAD" CACHE STRING
+        "git revision that format targets diff against")
+    add_custom_target(format
+        COMMAND "${CMAKE_COMMAND}"
+                "-DGIT_CLANG_FORMAT=${GIT_CLANG_FORMAT_EXECUTABLE}"
+                "-DCLANG_FORMAT=${CLANG_FORMAT_EXECUTABLE}"
+                "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DFORMAT_BASE=${ICONNCONFIG_FORMAT_BASE}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/apply_format.cmake"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMENT "Formatting changed C++ lines with clang-format"
+        VERBATIM)
+    add_custom_target(format-check
+        COMMAND "${CMAKE_COMMAND}"
+                "-DGIT_CLANG_FORMAT=${GIT_CLANG_FORMAT_EXECUTABLE}"
+                "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DFORMAT_BASE=${ICONNCONFIG_FORMAT_BASE}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_format.cmake"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMENT "Checking formatting of changed C++ lines"
+        VERBATIM)
+else()
+    message(STATUS "clang-format/git-clang-format not found: style targets disabled")
 endif()
 
 # --- CPack: distro-neutral source-free binary archives -------------------
