@@ -11,12 +11,32 @@
 #include <QSettings>
 #include <QTranslator>
 
+namespace {
+void migrateLegacySettings() {
+	QSettings legacy(QStringLiteral("punkt-k"), QStringLiteral("iConnConfig"));
+	if (legacy.allKeys().isEmpty())
+		return;
+
+	QSettings current;
+	bool changed = false;
+	for (const QString &key : legacy.allKeys()) {
+		if (!current.contains(key)) {
+			current.setValue(key, legacy.value(key));
+			changed = true;
+		}
+	}
+	if (changed)
+		current.sync();
+	// The old file is intentionally left in place as a backup.
+}
+} // namespace
+
 int main(int argc, char *argv[]) {
 	QApplication app(argc, argv);
-	QCoreApplication::setOrganizationName("punkt-k");
-	QCoreApplication::setOrganizationDomain("www.punkt-k.de");
-	QCoreApplication::setApplicationName("iConnConfig");
-	QCoreApplication::setApplicationVersion("0.4");
+	QCoreApplication::setOrganizationName(QStringLiteral("iConnConfig"));
+	QCoreApplication::setApplicationName(QStringLiteral("iConnConfig"));
+	QCoreApplication::setApplicationVersion(QStringLiteral(APP_VERSION));
+	migrateLegacySettings();
 
 	QTranslator mioConfigTranslator;
 	QTranslator qtTranslator;

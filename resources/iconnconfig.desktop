@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Name=iConnConfig
-Comment=IConnectivity devices configuration application
+Comment=Configure iConnectivity MIDI interfaces on Linux
 Comment[fr]=Application de configuration pour périphériques 
 Comment[de]=Anwendung zum konfigurieren von IConnectivity MIDI und Audio Interfaces
 Exec=iconnconfig

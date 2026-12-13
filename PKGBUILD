@@ -13,17 +13,16 @@ sha256sums=("SKIP")
 
 prepare() {
     cd "$srcdir/iconnconfig"
-    # Fetches the sibling PKControls dependency and applies the Qt6 patch.
+    # Fetches the sibling PKControls dependency and applies our patch.
     ./scripts/setup-pkcontrols.sh
 }
 
 build() {
     cd "$srcdir/iconnconfig"
-    qmake6 iConnConfig.pro PREFIX=/usr
-    make
+    ./build.sh /usr
 }
 
 package() {
-    cd "$srcdir/iconnconfig"
+    cd "$srcdir/iconnconfig/build"
     make INSTALL_ROOT="$pkgdir" install
 }

@@ -7,3 +7,4 @@ qrc_*.cpp
 ui_*.h
 moc_predefs.h
 iconnconfig
+build/

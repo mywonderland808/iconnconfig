@@ -12,8 +12,12 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = iconnconfig
 TEMPLATE = app
 
+APP_VERSION = 0.5
+DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
+
 CONFIG += c++17
-QMAKE_CXXFLAGS += -std=c++17
+unix: CONFIG += link_pkgconfig
+unix: PKGCONFIG += alsa libusb-1.0
 
 # Optional developer-only screenshot harness. Not part of normal builds:
 #   qmake6 iConnConfig.pro "CONFIG+=debug_screenshots"
@@ -31,8 +35,8 @@ isEmpty(PREFIX) {
 target.path = $$PREFIX/bin
 desktop.files = resources/iconnconfig.desktop
 desktop.path = $$PREFIX/share/applications
-icons.files = resources/iconnconfig.png resources/iconnconfig.xpm
-icons.path = $$PREFIX/share/icons
+icons.files = resources/iconnconfig-128.png
+icons.path = $$PREFIX/share/icons/hicolor/128x128/apps
 INSTALLS += target desktop icons
 
 # The following define makes your compiler emit warnings if you use
@@ -187,7 +191,7 @@ SOURCES +=\
     src/sysex/getmixerinputparm.cpp \
     src/widgets/views/hierarchicalheaderview.cpp
 
-INCLUDEPATH += /usr/include/libusb-1.0/
+
 
 HEADERS  += \
     src/RtMidi.h \
@@ -263,7 +267,6 @@ HEADERS  += \
     src/widgets/controls/ipaddressinput.h \
     src/sysex/communicationexception.h \
     src/sysex/protocolexception.h \
-    src/config/qsettings-xml.h \
     src/definitions.h \
     src/aboutdialog.h \
     src/iconnconfigmain.h \
@@ -335,9 +338,7 @@ FORMS    += \
     src/widgets/audiomixerwidget.ui \
     src/widgets/audioroutingwidget.ui
 
-unix:!macx: LIBS += -lasound \
-                    -lpthread \
-                    -lusb-1.0
+unix:!macx: LIBS += -lpthread
 
 win32: LIBS += -lwinmm
 
@@ -362,20 +363,20 @@ DISTFILES += \
     tr/iconnconfig_en_EN.qm \
     .astylerc
 
-# Some controls are in a separate project und needs to be included here
+# Some controls live in a sibling project. Use $$PWD so this also works
+# from an out-of-source (shadow) build directory.
+PKCONTROLS = $$PWD/../PKControls
 
-exists(../PKControls/pklevelmeter.pri){
-    include(../PKControls/pklevelmeter.pri)
+exists($$PKCONTROLS/pklevelmeter.pri){
+    include($$PKCONTROLS/pklevelmeter.pri)
 } else {
-    error( The sources for pk controls are missing. \
-    Please chechout from here 'https://codeberg.org/dehnhardt/PKControls.git' \
-    in the same root directory as iConnConfig)
+    error( The sources for PKControls are missing. \
+    Run scripts/setup-pkcontrols.sh from the iConnConfig root.)
 }
 
-exists(../PKControls/pkdial.pri){
-    include(../PKControls/pkdial.pri)
+exists($$PKCONTROLS/pkdial.pri){
+    include($$PKCONTROLS/pkdial.pri)
 } else {
-    error( The sources for pk controls are missing. \
-    Please chechout from here 'https://codeberg.org/dehnhardt/PKControls.git' \
-    in the same root directory as iConnConfig)
+    error( The sources for PKControls are missing. \
+    Run scripts/setup-pkcontrols.sh from the iConnConfig root.)
 }

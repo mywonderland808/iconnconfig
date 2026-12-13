@@ -1,37 +1,21 @@
+# Release notes
 
-## v.01.
-### Linux
-*Tested only with MIO10 and iConnect Audio 4+ (where only MIDI-Configuration works...)* 
-* what works
-  * Searching for devices on all alsa ports
-  * Setting the device name
-  * Setting the network parameters
-  * Setting the routes
-  * Storing all settings to FLASH
-  * Reading all setting from FLASH (1)
-  * Restore current configuration to factory default (1)
+## 0.5 (current)
 
-* known problems
-  * in general error handling is currently nearly not implemented. I still don't have a concept
-  * (1) after reading the settings from flash or restoring to factory default, the application might crash - I'm still not sure what the problem is.
+- Qt 6 port with palette-driven light/dark/system themes
+- mio10 Classic SysEx support: device info, IP, routing, filters, remaps,
+  USB-host reservations, save/restore
+- USB host dialog with automatic or manual device-port assignment
+- JSON configuration export/import with device identity metadata
+- Live MIDI activity dock using `GetMIDIMonitor` (0x70)
+- Timestamped, decoded SysEx log dock with filtering and export
+- Status LEDs for device link and attached USB MIDI devices
+- Many GUI fixes: checkbox contrast, column alignment, remembered tabs,
+  compact activity layout and corrected routing labels
+- Build tooling: out-of-source builds via `./build.sh`, pkg-config for
+  ALSA/libusb, single version constant, Arch PKGBUILD, install/uninstall
+  scripts
 
-### 0.4
-#### General
-* dependencies
- * I moved some controls to a separate project. See BUILD.md for instructions
+## Earlier versions
 
-#### Linux
-* new functionality
- * configuration of audio enabled devices integrated
-  * global audio configuration
-  * audio mixing
-  * audio routing
-* fixes
- * better error handling
- * memory leaks fixed
-
-### Windows
-someone might try;-)
-
-### Mac
-someone might try;-)
+See [HISTORY.md](HISTORY.md) for upstream notes and the development timeline.
