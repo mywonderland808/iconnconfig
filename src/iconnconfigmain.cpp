@@ -20,12 +20,14 @@
 #include <cstring>  // for strerror()
 #include <unistd.h> // for pipe()
 
-#include <QCloseEvent>
 #include <QActionGroup>
+#include <QApplication>
+#include <QCloseEvent>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>
 #include <QSettings>
+#include <QShowEvent>
 #include <QSocketNotifier>
 #include <QStyle>
 #include <QTimer>
@@ -53,6 +55,8 @@ MioMain::MioMain(QCommandLineParser *parser, QWidget *parent)
 		m_pConfiguration->endGroup();
 	}
     connectSignals();
+	connect(qApp, &QGuiApplication::aboutToQuit, this,
+			&MioMain::writeSettings);
 #ifdef __LINUX_SESSION_MANAGEMENT__
 	if (!installSignalHandlers())
         qWarning("%s", "Signal handlers not installed!");
@@ -231,9 +235,6 @@ void MioMain::openDeviceGUI(Device *d) {
 	addDeviceToolButtons();
 
 	QSettings *settings = Configuration::getInstance().getSettings();
-	settings->beginGroup("MainWindow");
-	restoreGeometry(settings->value("geometry").toByteArray());
-	settings->endGroup();
 	settings->beginGroup("Docks");
 	// restoreState(settings->value("DockWindows").toByteArray());
 	settings->endGroup();
@@ -332,6 +333,17 @@ void MioMain::changeEvent(QEvent *event) {
 	}
 
 	QMainWindow::changeEvent(event);
+}
+
+void MioMain::showEvent(QShowEvent *event) {
+	QMainWindow::showEvent(event);
+	QSettings *settings = Configuration::getInstance().getSettings();
+	settings->beginGroup("MainWindow");
+	QByteArray geometry = settings->value("geometry").toByteArray();
+	settings->endGroup();
+	delete settings;
+	if (!geometry.isEmpty())
+		restoreGeometry(geometry);
 }
 
 void MioMain::slotLanguageChanged(QAction *action) {

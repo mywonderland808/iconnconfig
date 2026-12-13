@@ -63,7 +63,7 @@ QVariant DeviceSelectionTableModel::data(const QModelIndex &index,
 			m_pTableData.at(static_cast<unsigned long>(index.row()));
 		return current->getDefault() ? Qt::Checked : Qt::Unchecked;
 	}
-	return QVariant::Invalid;
+	return QVariant();
 }
 
 bool DeviceSelectionTableModel::setData(const QModelIndex &index,
@@ -117,10 +117,10 @@ QVariant DeviceSelectionTableModel::headerData(int section,
 		case 3:
 			return tr("Serial Number");
 		default:
-			return QVariant::Invalid;
+			return QVariant();
 		}
 	}
-	return QVariant::Invalid;
+	return QVariant();
 }
 
 Qt::ItemFlags DeviceSelectionTableModel::flags(const QModelIndex &index) const {

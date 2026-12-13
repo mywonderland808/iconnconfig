@@ -352,6 +352,7 @@ QVariant MidiChannelMessagesFilterTM::data(const QModelIndex &index,
 			return boolToCheckState(
 				midiChannelMessagesFilter->filterMidiNoteOnOffEvents);
 		}
+		break;
 	case Qt::BackgroundRole:
 		return QColor(220, 220, 220);
 	}

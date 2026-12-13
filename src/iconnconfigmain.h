@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QMainWindow>
 #include <QSettings>
+#include <QShowEvent>
 #include <QToolBar>
 #include <QTranslator>
 
@@ -33,6 +34,7 @@ class MioMain : public QMainWindow {
   protected:
 	void closeEvent(QCloseEvent *event) override;
 	void changeEvent(QEvent *event) override;
+	void showEvent(QShowEvent *event) override;
 
   protected slots:
 	void slotLanguageChanged(QAction *action);

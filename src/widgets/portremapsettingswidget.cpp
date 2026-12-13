@@ -271,6 +271,7 @@ QVariant MidiChannelMessagesRemapTM::data(const QModelIndex &index,
 		case 6:
 			return QVariant(midiChannelMessagesRemap->remapChannel);
 		}
+		break;
 	case Qt::BackgroundRole:
 		return QColor(220, 220, 220);
 	}
