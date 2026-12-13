@@ -47,7 +47,7 @@ class PortFilterSettingsWidget : public QWidget {
 	pk::PortDirection portFilterDirection;
 
   private slots:
-	void checkboxUpdated(int state, QCheckBox *checkBox);
+	void checkboxUpdated(bool checked, QCheckBox *checkBox);
 };
 
 /* ************************

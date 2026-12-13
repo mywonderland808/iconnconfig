@@ -37,8 +37,10 @@
 */
 /**********************************************************************/
 #pragma GCC diagnostic push
+#if defined(__clang__)
 #pragma GCC diagnostic ignored "-Wweak-vtables"
 #pragma GCC diagnostic ignored "-Wdeprecated-dynamic-exception-spec"
+#endif
 #pragma GCC diagnostic ignored "-Wold-style-cast"
 
 #include "RtMidi.h"

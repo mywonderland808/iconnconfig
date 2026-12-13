@@ -73,9 +73,9 @@ PortInfoWidget::PortInfoWidget(std::shared_ptr<RetSetMidiPortInfo> portInfo,
 PortInfoWidget::~PortInfoWidget() {
 	disconnect(ui->m_pTxtPortName, &QLineEdit::editingFinished, this,
 	           &PortInfoWidget::portNameChanged);
-	disconnect(ui->m_pCbInputEnabled, &QCheckBox::stateChanged, this,
+	disconnect(ui->m_pCbInputEnabled, &QCheckBox::toggled, this,
 	           &PortInfoWidget::inputStateChanged);
-	disconnect(ui->m_pCbOutputEnabled, &QCheckBox::stateChanged, this,
+	disconnect(ui->m_pCbOutputEnabled, &QCheckBox::toggled, this,
 	           &PortInfoWidget::outputStateChanged);
 	disconnect(m_pUpdateTimer, &QTimer::timeout, this,
 	           &PortInfoWidget::timerElapsed);
@@ -90,13 +90,15 @@ void PortInfoWidget::portNameChanged() {
 	m_pUpdateTimer->start(1000);
 }
 
-void PortInfoWidget::inputStateChanged(int state) {
-	m_pMidiPortInfo->setInputEnabled(state == Qt::Checked);
+void PortInfoWidget::inputStateChanged(bool checked)
+{
+	m_pMidiPortInfo->setInputEnabled(checked);
 	m_pUpdateTimer->start(1000);
 }
 
-void PortInfoWidget::outputStateChanged(int state) {
-	m_pMidiPortInfo->setoutputEnabled(state == Qt::Checked);
+void PortInfoWidget::outputStateChanged(bool checked)
+{
+	m_pMidiPortInfo->setoutputEnabled(checked);
 	m_pUpdateTimer->start(1000);
 }
 
@@ -111,9 +113,9 @@ void PortInfoWidget::timerElapsed() {
 void PortInfoWidget::createConnections() {
 	connect(ui->m_pTxtPortName, &QLineEdit::editingFinished, this,
 	        &PortInfoWidget::portNameChanged);
-	connect(ui->m_pCbInputEnabled, &QCheckBox::stateChanged, this,
+	connect(ui->m_pCbInputEnabled, &QCheckBox::toggled, this,
 	        &PortInfoWidget::inputStateChanged);
-	connect(ui->m_pCbOutputEnabled, &QCheckBox::stateChanged, this,
+	connect(ui->m_pCbOutputEnabled, &QCheckBox::toggled, this,
 	        &PortInfoWidget::outputStateChanged);
 	connect(m_pUpdateTimer, &QTimer::timeout, this,
 	        &PortInfoWidget::timerElapsed);

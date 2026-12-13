@@ -27,8 +27,8 @@ class PortInfoWidget : public QWidget {
 
   public slots:
 	void portNameChanged();
-	void inputStateChanged(int state);
-	void outputStateChanged(int state);
+	void inputStateChanged(bool checked);
+	void outputStateChanged(bool checked);
 	void timerElapsed();
 
   signals:

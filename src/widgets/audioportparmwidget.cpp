@@ -162,12 +162,12 @@ void AudioPortParmWidget::createConnections() {
 	connect(w, &CentralWidget::changeAudioConfig, this,
 			&AudioPortParmWidget::audioConfigurationChanged);
 
-	connect(ui->m_pChbIOSEnabled, &QCheckBox::stateChanged, [=](int state) {
-		m_pRetSetAudioPortParm->setPortIOSEnabled(state == 2);
+	connect(ui->m_pChbIOSEnabled, &QCheckBox::toggled, [=](bool checked) {
+		m_pRetSetAudioPortParm->setPortIOSEnabled(checked);
 		m_pUpdateTimer->start(1000);
 	});
-	connect(ui->m_pChbPcEnabled, &QCheckBox::stateChanged, [=](int state) {
-		m_pRetSetAudioPortParm->setPortPCEnabled(state == 2);
+	connect(ui->m_pChbPcEnabled, &QCheckBox::toggled, [=](bool checked) {
+		m_pRetSetAudioPortParm->setPortPCEnabled(checked);
 		m_pUpdateTimer->start(1000);
 	});
 	connect(ui->m_pCbNumberInputChannels, &QComboBox::currentTextChanged,

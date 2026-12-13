@@ -129,7 +129,7 @@ class HierarchicalHeaderView::private_data {
 							const QModelIndex &index) const {
 		QVariant foregroundBrush = index.data(Qt::ForegroundRole);
 
-		if (foregroundBrush.canConvert(QMetaType::QBrush))
+		if (foregroundBrush.canConvert<QBrush>())
 			opt.palette.setBrush(QPalette::ButtonText,
 								 qvariant_cast<QBrush>(foregroundBrush));
 	}
@@ -137,7 +137,8 @@ class HierarchicalHeaderView::private_data {
 	void setBackgroundBrush(QStyleOptionHeader &opt,
 							const QModelIndex &index) const {
 		QVariant backgroundBrush = index.data(Qt::BackgroundRole);
-		if (backgroundBrush.canConvert(QMetaType::QBrush)) {
+		if (backgroundBrush.canConvert<QBrush>())
+		{
 			opt.palette.setBrush(QPalette::Button,
 								 qvariant_cast<QBrush>(backgroundBrush));
 			opt.palette.setBrush(QPalette::Window,
@@ -153,7 +154,7 @@ class HierarchicalHeaderView::private_data {
 			res = qvariant_cast<QSize>(variant);
 		QFont fnt(hv->font());
 		QVariant var(leafIndex.data(Qt::FontRole));
-		if (var.isValid() && var.canConvert(QMetaType::QFont))
+		if (var.isValid() && var.canConvert<QFont>())
 			fnt = qvariant_cast<QFont>(var);
 		fnt.setBold(true);
 		QFontMetrics fm(fnt);

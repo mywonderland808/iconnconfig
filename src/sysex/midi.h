@@ -19,7 +19,7 @@
 #endif
 
 #ifdef __LINUX_ALSA__
-#include <alsa/seq_event.h>
+#include <alsa/asoundlib.h>
 #endif //__LINUX_ALSA__
 
 #define SYSEX_START 0xf0

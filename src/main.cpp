@@ -47,10 +47,12 @@ int main(int argc, char *argv[]) {
 								 QLatin1String(":/translations/tr"))) {
 		app.installTranslator(&mioConfigTranslator);
 
-		qtTranslator.load(
-			QLocale(), QLatin1String("qt"), QLatin1String("_"),
-			QLibraryInfo::path(QLibraryInfo::TranslationsPath));
-		app.installTranslator(&qtTranslator);
+		if (qtTranslator.load(
+		        QLocale(), QLatin1String("qt"), QLatin1String("_"),
+		        QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+		{
+			app.installTranslator(&qtTranslator);
+		}
 	}
 
 	QCommandLineParser *parser = new QCommandLineParser();

@@ -177,66 +177,71 @@ QTableWidgetItem *PortFilterSettingsWidget::getCheckStateItem(bool checked) {
 }
 
 void PortFilterSettingsWidget::createConnections() {
-	connect(ui->m_pCbFilterMidiResetEvents, &QCheckBox::stateChanged, this,
-			[=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiResetEvents);
-			});
-	connect(ui->m_pCbFilterMidiActiveSensingEvents, &QCheckBox::stateChanged,
-			this, [=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiActiveSensingEvents);
-			});
-	connect(ui->m_pCbFilterMidiRealtimeEvents, &QCheckBox::stateChanged, this,
-			[=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiRealtimeEvents);
-			});
-	connect(ui->m_pCbFilterMidiTuneRequestEvents, &QCheckBox::stateChanged,
-			this, [=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiTuneRequestEvents);
-			});
-	connect(ui->m_pCbFilterMidiSongSelectEvents, &QCheckBox::stateChanged, this,
-			[=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiSongSelectEvents);
-			});
-	connect(ui->m_pCbFilterMidiSongPositionPointer, &QCheckBox::stateChanged,
-			this, [=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiSongPositionPointer);
-			});
-	connect(ui->m_pCbFilterMidiTimeCodeEvents, &QCheckBox::stateChanged, this,
-			[=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiTimeCodeEvents);
-			});
-	connect(ui->m_pCbFilterMidiSysexEvents, &QCheckBox::stateChanged, this,
-			[=](int state) {
-				checkboxUpdated(state, ui->m_pCbFilterMidiSysexEvents);
-			});
+	connect(ui->m_pCbFilterMidiResetEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked, ui->m_pCbFilterMidiResetEvents);
+	        });
+	connect(ui->m_pCbFilterMidiActiveSensingEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked,
+				                ui->m_pCbFilterMidiActiveSensingEvents);
+	        });
+	connect(ui->m_pCbFilterMidiRealtimeEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked, ui->m_pCbFilterMidiRealtimeEvents);
+	        });
+	connect(ui->m_pCbFilterMidiTuneRequestEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked, ui->m_pCbFilterMidiTuneRequestEvents);
+	        });
+	connect(ui->m_pCbFilterMidiSongSelectEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked, ui->m_pCbFilterMidiSongSelectEvents);
+	        });
+	connect(ui->m_pCbFilterMidiSongPositionPointer, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked,
+				                ui->m_pCbFilterMidiSongPositionPointer);
+	        });
+	connect(ui->m_pCbFilterMidiTimeCodeEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked, ui->m_pCbFilterMidiTimeCodeEvents);
+	        });
+	connect(ui->m_pCbFilterMidiSysexEvents, &QCheckBox::toggled, this,
+	        [=](bool checked) {
+		        checkboxUpdated(checked, ui->m_pCbFilterMidiSysexEvents);
+	        });
 }
 
-void PortFilterSettingsWidget::checkboxUpdated(int state, QCheckBox *checkBox) {
+void PortFilterSettingsWidget::checkboxUpdated(bool checked,
+                                               QCheckBox *checkBox)
+{
 	if (checkBox->objectName() == "m_pCbFilterMidiResetEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiResetEvents = state;
+		this->m_pMidiSystemMessagesFilter->filterMidiResetEvents = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiActiveSensingEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiActiveSensingEvents =
-			state;
+		this->m_pMidiSystemMessagesFilter->filterMidiActiveSensingEvents
+		    = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiRealtimeEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiRealtimeEvents = state;
+		this->m_pMidiSystemMessagesFilter->filterMidiRealtimeEvents = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiTuneRequestEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiTuneRequestEvents = state;
+		this->m_pMidiSystemMessagesFilter->filterMidiTuneRequestEvents
+		    = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiSongSelectEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiSongSelectEvents = state;
+		this->m_pMidiSystemMessagesFilter->filterMidiSongSelectEvents = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiSongPositionPointer") {
-		this->m_pMidiSystemMessagesFilter->filterMidiSongPositionPointerEvents =
-			state;
+		this->m_pMidiSystemMessagesFilter->filterMidiSongPositionPointerEvents
+		    = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiTimeCodeEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiTimeCodeEvents = state;
+		this->m_pMidiSystemMessagesFilter->filterMidiTimeCodeEvents = checked;
 	}
 	if (checkBox->objectName() == "m_pCbFilterMidiSysexEvents") {
-		this->m_pMidiSystemMessagesFilter->filterMidiSysExEvents = state;
+		this->m_pMidiSystemMessagesFilter->filterMidiSysExEvents = checked;
 	}
 	emit filterDataChanged(this->portFilterDirection);
 }
