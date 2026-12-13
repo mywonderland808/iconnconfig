@@ -42,6 +42,13 @@ SysExLogWidget::SysExLogWidget(QWidget *parent) : QWidget(parent) {
 		<< tr("Time") << tr("Dir") << tr("Command") << tr("TXN")
 		<< tr("Length") << tr("Checksum") << tr("Details") << tr("Raw data"));
 	m_pTable->horizontalHeader()->setStretchLastSection(true);
+	m_pTable->setColumnWidth(0, 115);
+	m_pTable->setColumnWidth(1, 40);
+	m_pTable->setColumnWidth(2, 165);
+	m_pTable->setColumnWidth(3, 55);
+	m_pTable->setColumnWidth(4, 60);
+	m_pTable->setColumnWidth(5, 75);
+	m_pTable->setColumnWidth(6, 130);
 	m_pTable->verticalHeader()->hide();
 	m_pTable->setEditTriggers(QTableWidget::NoEditTriggers);
 	layout->addWidget(m_pTable, 1);

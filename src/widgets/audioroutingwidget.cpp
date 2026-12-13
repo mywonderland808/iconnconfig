@@ -1,4 +1,5 @@
 #include "audioroutingwidget.h"
+#include "../config/thememanager.h"
 #include "../sysex/getaudiopatchbayparm.h"
 #include "../sysex/getmixerportparm.h"
 #include "../sysex/retsetaudiochannelname.h"
@@ -11,29 +12,15 @@
 #include "ui_audioroutingwidget.h"
 #include "views/hierarchicalheaderview.h"
 
+#include <QEvent>
+
 AudioRoutingWidget::AudioRoutingWidget(Device *device, QWidget *parent)
 	: QWidget(parent), ui(new Ui::AudioRoutingWidget), m_pDevice(device) {
 	ui->setupUi(this);
 	this->m_iNumberOfAudioPorts =
 		device->getAudioGlobalParm()->getNumberOfAudioPorts();
 
-	const QString style = "QTableView { \
-		 gridline-color: #aaaaa8;  \
-		 padding: 0; \
-		 font-size: 8pt; \
-	} \
-	QTableView::indicator{ \
-		width: 14; \
-		height: 14; \
-		border-radius: 7px; \
-		border: 0; \
-	} \
-	QTableView::indicator:enabled{ \
-		background-color: #c9c9c9; \
-	} \
-	QTableView::indicator:checked{ \
-		background-color: #a23232; \
-	}";
+	const QString style = ThemeManager::tableStyle();
 	ui->m_pTblRouting->setStyleSheet(style);
 	ui->m_pTblRouting->setFocusPolicy(Qt::NoFocus);
 	m_pRoutingTableModel = new RoutingTableModel(this);
@@ -41,6 +28,12 @@ AudioRoutingWidget::AudioRoutingWidget(Device *device, QWidget *parent)
 	ui->m_pTblRouting->setModel(m_pRoutingTableModel);
 	connect(m_pRoutingTableModel, &RoutingTableModel::modelDataChanged, this,
 			&AudioRoutingWidget::modelDataChanged);
+}
+
+void AudioRoutingWidget::changeEvent(QEvent *event) {
+	QWidget::changeEvent(event);
+	if (event && event->type() == QEvent::ApplicationPaletteChange)
+		ui->m_pTblRouting->setStyleSheet(ThemeManager::tableStyle());
 }
 
 AudioRoutingWidget::~AudioRoutingWidget() {

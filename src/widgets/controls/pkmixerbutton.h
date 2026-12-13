@@ -11,6 +11,11 @@ class PKMixerButton : public QToolButton {
 	// QWidget interface
   protected:
 	void paintEvent(QPaintEvent *event) override;
+	void changeEvent(QEvent *event) override;
+
+  private:
+	int m_r = 255, m_g = 255, m_b = 255;
+	bool m_hasColor = false;
 };
 
 #endif // PKMIXERBUTTON_H

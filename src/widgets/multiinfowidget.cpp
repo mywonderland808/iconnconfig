@@ -1,11 +1,17 @@
 #include "multiinfowidget.h"
+#include "../config/thememanager.h"
 #include "../iconnconfigmain.h"
 #include "ui_multiinfowidget.h"
+
+#include <QEvent>
+#include <QGuiApplication>
+#include <QPalette>
 
 MultiInfoWidget::MultiInfoWidget(MioMain *parent, Device *device,
 								 QString windowTitle)
 	: QDockWidget(parent), ui(new Ui::MultiInfoWidget), m_pDevice(device) {
 	ui->setupUi(this);
+	ui->infoList->setStyleSheet(ThemeManager::listStyle());
 	setWindowTitle(windowTitle);
 	connect(this->ui->infoList, &QListWidget::currentRowChanged, this,
 			&MultiInfoWidget::currentRowChanged);
@@ -15,6 +21,19 @@ MultiInfoWidget::MultiInfoWidget(MioMain *parent, Device *device,
 	QWidget *lTitleBar = titleBarWidget();
 	setTitleBarWidget(new QWidget());
 	delete lTitleBar;
+}
+
+void MultiInfoWidget::changeEvent(QEvent *event) {
+	QDockWidget::changeEvent(event);
+	if (event && event->type() == QEvent::ApplicationPaletteChange) {
+		ui->infoList->setStyleSheet(ThemeManager::listStyle());
+		QColor text = QGuiApplication::palette().color(QPalette::Text);
+		for (int i = 0; i < ui->infoList->count(); ++i) {
+			QListWidgetItem *item = ui->infoList->item(i);
+			if (item && !(item->flags() & Qt::ItemIsEnabled))
+				item->setForeground(text);
+		}
+	}
 }
 
 MultiInfoWidget::~MultiInfoWidget() {
@@ -55,6 +74,9 @@ void MultiInfoWidget::visible(bool visible) {
 }
 
 void MultiInfoWidget::createInfoSections() {
+	// May be called again when the device GUI is rebuilt; never append
+	// a second copy of every row.
+	ui->infoList->clear();
 	std::vector<MultiInfoListEntry *>::iterator it;
 	for (it = m_pInfoSections->begin(); it != m_pInfoSections->end(); ++it) {
 		MultiInfoListEntry *entry = (*it);
@@ -70,8 +92,12 @@ void MultiInfoWidget::createInfoSections() {
 			item->setText(qstr);
 		}
 		Qt::ItemFlags flags = item->flags();
-		if (!entry->enabled)
+		if (!entry->enabled) {
 			flags = flags & ~Qt::ItemIsEnabled;
+			// Section headers are not selectable, but must stay readable.
+			item->setForeground(
+				QGuiApplication::palette().color(QPalette::Text));
+		}
 		if (!entry->selectable)
 			flags = flags & ~Qt::ItemIsSelectable;
 		item->setFlags(flags);

@@ -1,6 +1,9 @@
 #include "portbutton.h"
 #include "../portdisplayhelper.h"
 
+#include <QFontMetrics>
+#include <QGuiApplication>
+#include <QPalette>
 #include <QPaintEvent>
 #include <QStyleOptionToolButton>
 #include <QStylePainter>
@@ -57,17 +60,22 @@ void PortButton::paintEvent(QPaintEvent *event) {
 						   QPainter::Antialiasing);
 	QFont font = painter.font();
 	font.setBold(true);
-	font.setPointSize(9);
+	font.setPointSize(10);
 	painter.setFont(font);
-	if (isChecked()) {
-		QPen penHText(QColor("#66ff66"));
-		painter.setPen(penHText);
-	} else {
-		QPen penHText(QColor("#dd8888"));
-		painter.setPen(penHText);
+	// The port icon is dark in both themes, so a label drawn directly on
+	// it disappears in light mode. Cover the icon centre with the button
+	// face color, then draw the number on top.
+	painter.setPen(QGuiApplication::palette().color(QPalette::ButtonText));
+	if (rect1.intersects(rect)) {
+		QFontMetrics fm(font);
+		int width = fm.horizontalAdvance(m_sIconText) + 6;
+		int height = fm.height() + 2;
+		QRect labelRect(rect1.center().x() - width / 2,
+						iconRect.center().y() - height / 2, width, height);
+		painter.fillRect(labelRect,
+						 QGuiApplication::palette().color(QPalette::Button));
+		painter.drawText(labelRect, Qt::AlignCenter, m_sIconText);
 	}
-	if (rect1.intersects(rect))
-		painter.drawText(iconRect, Qt::AlignCenter, m_sIconText);
 }
 
 long PortButton::getValue() const { return m_iValue; }

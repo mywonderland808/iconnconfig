@@ -8,7 +8,9 @@
 
 #include <QApplication>
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QLabel>
+#include <QPalette>
 #include <QScrollArea>
 #include <QVBoxLayout>
 
@@ -33,7 +35,11 @@ void MidiActivityWidget::buildUi() {
 	m_pLedGrid = new QWidget(ledArea);
 	auto *grid = new QGridLayout(m_pLedGrid);
 
-	int col = 0;
+	// One row per port group: label, a group-summary LED, then the ports
+	// laid out horizontally. This uses the wide dock efficiently.
+	const QString idleColor =
+		QGuiApplication::palette().color(QPalette::Button).name();
+	int row = 0;
 	MidiPortInfos *infos = m_pDevice->getMidiPortInfos();
 	if (infos) {
 		for (auto it = infos->begin(); it != infos->end(); ++it) {
@@ -45,29 +51,41 @@ void MidiActivityWidget::buildUi() {
 			auto *heading = new QLabel(label + QStringLiteral(" %1").arg(jack),
 									   m_pLedGrid);
 			heading->setForegroundRole(QPalette::ButtonText);
-			grid->addWidget(heading, 0, col);
-			int row = 1;
+			grid->addWidget(heading, row, 0);
+
+			auto *summary = new QLabel(QStringLiteral("Σ"), m_pLedGrid);
+			summary->setFixedSize(20, 20);
+			summary->setAlignment(Qt::AlignCenter);
+			summary->setStyleSheet(ledStyle(idleColor));
+			summary->setToolTip(tr("Any port in this group is active"));
+			grid->addWidget(summary, row, 1);
+			m_groupLeds.insert(section, summary);
+
+			int col = 2;
+			QVector<int> ports;
 			for (const auto &portInfo : *it->second) {
 				auto *led = new QLabel(m_pLedGrid);
-				led->setFixedSize(18, 18);
+				led->setFixedSize(20, 20);
 				led->setAlignment(Qt::AlignCenter);
 				led->setText(QString::number(portInfo->getPortNumberOfType()));
-				led->setStyleSheet(ledStyle(
-					ThemeManager::mutedTextColor().name()));
+				led->setStyleSheet(ledStyle(idleColor));
 				led->setToolTip(
 					tr("%1 — input: green, output: blue, both: cyan")
 						.arg(QString::fromStdString(portInfo->getPortName())));
 				led->setStatusTip(
 					tr("Activity for %1")
 						.arg(QString::fromStdString(portInfo->getPortName())));
-				grid->addWidget(led, row++, col);
-				m_portLeds.insert(static_cast<int>(portInfo->getPortId()), led);
+				grid->addWidget(led, row, col++);
+				int portId = static_cast<int>(portInfo->getPortId());
+				m_portLeds.insert(portId, led);
+				ports.append(portId);
 			}
-			++col;
+			m_groupPorts.insert(section, ports);
+			++row;
 		}
 	}
-	grid->setRowStretch(grid->rowCount(), 1);
-	grid->setColumnStretch(col, 1);
+	grid->setRowStretch(row, 1);
+	grid->setColumnStretch(grid->columnCount(), 1);
 	ledArea->setWidget(m_pLedGrid);
 
 	auto *legend = new QLabel(
@@ -97,8 +115,28 @@ void MidiActivityWidget::refresh() {
 			QString color = in && out ? QStringLiteral("#00d0d0")
 							: in      ? QStringLiteral("#40c040")
 							: out     ? QStringLiteral("#4080f0")
-									  : ThemeManager::mutedTextColor().name();
+									  : QGuiApplication::palette()
+											.color(QPalette::Button)
+											.name();
 			it.value()->setStyleSheet(ledStyle(color));
+		}
+		for (auto group = m_groupPorts.constBegin();
+			 group != m_groupPorts.constEnd(); ++group) {
+			bool anyIn = false;
+			bool anyOut = false;
+			for (int portId : group.value()) {
+				anyIn |= answer->portActive(portId, false);
+				anyOut |= answer->portActive(portId, true);
+			}
+			QString color = anyIn && anyOut ? QStringLiteral("#00d0d0")
+							: anyIn      ? QStringLiteral("#40c040")
+							: anyOut     ? QStringLiteral("#4080f0")
+										 : QGuiApplication::palette()
+											   .color(QPalette::Button)
+											   .name();
+			QLabel *summary = m_groupLeds.value(group.key(), nullptr);
+			if (summary)
+				summary->setStyleSheet(ledStyle(color));
 		}
 	} catch (...) {
 		// Device busy — keep the previous state.

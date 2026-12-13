@@ -64,6 +64,7 @@ class AudioRoutingWidget : public QWidget {
 	// QWidget interface
   protected:
 	virtual void showEvent(QShowEvent *event) override;
+	void changeEvent(QEvent *event) override;
 };
 
 class RoutingTableModel : public QAbstractTableModel {

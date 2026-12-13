@@ -32,6 +32,9 @@ class MultiInfoWidget : public QDockWidget {
 	int m_iLastSelectedSection = 0;
 	std::vector<MultiInfoListEntry *> *m_pInfoSections = nullptr;
 
+  protected:
+	void changeEvent(QEvent *event) override;
+
   public:
 	QMap<std::string, QWidget *> infoWidgets;
 	void createInfoSections();

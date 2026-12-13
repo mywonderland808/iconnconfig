@@ -2,6 +2,7 @@
 #define THEMEMANAGER_H
 
 #include <QColor>
+#include <QString>
 
 namespace ThemeManager {
 
@@ -18,6 +19,13 @@ void apply();
 // A muted foreground derived from the active palette: readable on both
 // light and dark surfaces. Use for field labels, not for values.
 QColor mutedTextColor();
+
+// Qt stylesheets for custom widgets, derived from the active palette.
+QString tableStyle();
+QString sliderStyle();
+QString toolButtonStyle();
+QString checkBoxStyle();
+QString listStyle();
 
 } // namespace ThemeManager
 

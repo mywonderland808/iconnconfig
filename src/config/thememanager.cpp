@@ -1,6 +1,7 @@
 #include "thememanager.h"
 
 #include <QApplication>
+#include <QFont>
 #include <QGuiApplication>
 #include <QPalette>
 #include <QProcess>
@@ -8,6 +9,68 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStyleHints>
+
+QString ThemeManager::tableStyle() {
+	const QPalette p = QGuiApplication::palette();
+	return QStringLiteral(
+			   "QTableView { gridline-color: %1; padding: 0; font-size: 9pt; }"
+			   "QTableView::indicator { width: 14px; height: 14px; "
+			   "border-radius: 3px; border: 1px solid %2; }"
+			   "QTableView::indicator:enabled { background-color: %3; }"
+			   "QTableView::indicator:checked { background-color: %4; "
+			   "border-color: %4; }")
+		.arg(p.color(QPalette::Mid).name(), p.color(QPalette::Text).name(),
+			 p.color(QPalette::Base).name(),
+			 p.color(QPalette::Highlight).name());
+}
+
+QString ThemeManager::sliderStyle() {
+	const QPalette p = QGuiApplication::palette();
+	return QStringLiteral(
+			   "QSlider { padding: 0; margin: 0; }"
+			   "QSlider::groove:vertical { border: 1px solid %1; "
+			   "background: %2; width: 6px; border-radius: 2px; "
+			   "margin-right: 1px; }"
+			   "QSlider::sub-page:vertical { background: %3; "
+			   "border: 1px solid %1; width: 8px; border-radius: 4px; "
+			   "margin-right: 2px; }"
+			   "QSlider::add-page:vertical { background: %4; "
+			   "border: 1px solid %1; width: 8px; border-radius: 4px; "
+			   "margin-right: 2px; }"
+			   "QSlider::handle:vertical { background: %5; "
+			   "border: 1px solid %1; height: 10px; margin-right: -2px; "
+			   "margin-left: -8px; margin-top: -1px; border-radius: 4px; }")
+		.arg(p.color(QPalette::Mid).name(), p.color(QPalette::Base).name(),
+			 p.color(QPalette::Highlight).name(),
+			 p.color(QPalette::AlternateBase).name(),
+			 p.color(QPalette::Button).name());
+}
+
+QString ThemeManager::checkBoxStyle() {
+	const QPalette p = QGuiApplication::palette();
+	return QStringLiteral(
+			   "QCheckBox::indicator { width: 14px; height: 14px; "
+			   "border: 1px solid %1; border-radius: 2px; background: %2; }"
+			   "QCheckBox::indicator:checked { background: %3; "
+			   "border: 1px solid %3; }"
+			   "QCheckBox::indicator:unchecked:hover { border-color: %3; }")
+		.arg(p.color(QPalette::Text).name(), p.color(QPalette::Base).name(),
+			 p.color(QPalette::Highlight).name());
+}
+
+QString ThemeManager::listStyle() {
+	return QStringLiteral("QListWidget::item:disabled { color: %1; }")
+		.arg(mutedTextColor().name());
+}
+
+QString ThemeManager::toolButtonStyle() {
+	const QPalette p = QGuiApplication::palette();
+	return QStringLiteral(
+			   "QToolButton { border: 1px solid %1; border-radius: 3px; "
+			   "background: %2; color: %3; }")
+		.arg(p.color(QPalette::Mid).name(), p.color(QPalette::Button).name(),
+			 p.color(QPalette::ButtonText).name());
+}
 
 namespace {
 
@@ -129,4 +192,10 @@ void ThemeManager::apply() {
 		}
 	}
 	QGuiApplication::setPalette(dark ? darkPalette() : QPalette());
+
+	// One type scale for the whole application; individual widgets may
+	// still choose 9pt for dense tables, but nothing falls below that.
+	QFont font = QGuiApplication::font();
+	font.setPointSize(10);
+	QGuiApplication::setFont(font);
 }

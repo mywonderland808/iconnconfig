@@ -1,4 +1,5 @@
 #include "pkslider.h"
+#include "../../config/thememanager.h"
 #include "math.h"
 
 #include <QPaintEvent>
@@ -10,43 +11,13 @@
 PKSlider::PKSlider(QWidget *parent) : QSlider(parent) {
 	connect(this, &QAbstractSlider::valueChanged, this,
 			&PKSlider::onValueChange);
-	setStyleSheet("/******** Qslider Vertical ********/"
+	setStyleSheet(ThemeManager::sliderStyle());
+}
 
-				  "QSlider { padding: 0; margin: 0;}"
-
-				  "QSlider::groove:vertical {"
-				  "border: 1px solid #bbb;"
-				  "background: grey;"
-				  "width: 6px;"
-				  "border-radius: 2px;"
-				  "margin-right: 1px;"
-				  "}"
-
-				  "QSlider::sub-page:vertical {"
-				  "background: #DCEAEA;"
-				  "border: 1px solid #777;"
-				  "width:: 8px;"
-				  "border-radius: 4px;"
-				  "margin-right: 2px;"
-				  "}"
-
-				  "QSlider::add-page:vertical {"
-				  "background: #11CC11;"
-				  "border: 1px solid #777;"
-				  "width: 8px;"
-				  "border-radius: 4px;"
-				  "margin-right: 2px;"
-				  "}"
-
-				  "QSlider::handle:vertical {"
-				  "background: #ced7d9;"
-				  "border: 1px solid #777;"
-				  "height: 10px;"
-				  "margin-right: -2px;"
-				  "margin-left: -8px;"
-				  "margin-top: -1px;"
-				  "border-radius: 4px;"
-				  "}");
+void PKSlider::changeEvent(QEvent *event) {
+	QSlider::changeEvent(event);
+	if (event && event->type() == QEvent::ApplicationPaletteChange)
+		setStyleSheet(ThemeManager::sliderStyle());
 }
 
 PKSlider::PKSlider(QWidget *parent, std::shared_ptr<ScaleCalc> scaleCalc)

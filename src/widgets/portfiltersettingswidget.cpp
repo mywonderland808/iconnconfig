@@ -1,32 +1,43 @@
 #include "portfiltersettingswidget.h"
+#include "../config/thememanager.h"
 #include "controls/midicontrollercombodelegate.h"
 #include "ui_portfiltersettingswidget.h"
 
+#include <QEvent>
+#include <QGuiApplication>
+#include <QLayout>
 #include <QLabel>
+#include <QPalette>
+#include <QSizePolicy>
 
 PortFilterSettingsWidget::PortFilterSettingsWidget(pk::PortDirection direction,
 												   QWidget *parent)
 	: QWidget(parent), ui(new Ui::PortFilterSettingsWidget),
 	  portFilterDirection(direction) {
 	ui->setupUi(this);
+	// Use the full pane width; the generated .ui leaves an empty column.
+	ui->gridLayout->setColumnStretch(2, 1);
+	ui->gridLayout->setRowStretch(0, 1);
+	ui->gridLayout->setRowStretch(1, 1);
+	ui->m_pGrpMidiChannelMessageFilter->setSizePolicy(
+		QSizePolicy::Expanding, QSizePolicy::Expanding);
+	ui->grprMidiSystemMessagesFilter->setSizePolicy(
+		QSizePolicy::Preferred, QSizePolicy::Expanding);
+	ui->grprMidiSystemMessagesFilter->setStyleSheet(
+		ThemeManager::checkBoxStyle());
+	// The generated form gives the checkbox list a fixed geometry.
+	ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
+	ui->verticalLayoutWidget->setSizePolicy(QSizePolicy::Preferred,
+											QSizePolicy::Expanding);
+	ui->m_pTblMidiChannelMessageFilter->horizontalHeader()
+		->setSectionResizeMode(QHeaderView::Stretch);
+	ui->m_pTblMidiChannelMessageFilter->setSizePolicy(
+		QSizePolicy::Expanding, QSizePolicy::Expanding);
+	ui->gridLayout_3->setRowStretch(0, 1);
+	ui->m_pTblMidiControllerFilter->horizontalHeader()
+		->setStretchLastSection(true);
 
-	const QString style = "QTableView { \
-			 gridline-color: #aaaaa8;  \
-			 padding: 0; \
-			 font-size: 8pt; \
-		} \
-		QTableView::indicator{ \
-			width: 14; \
-			height: 14; \
-			border-radius: 7px; \
-			border: 0; \
-		} \
-		QTableView::indicator:enabled{ \
-			background-color: #c9c9c9; \
-		} \
-		QTableView::indicator:checked{ \
-			background-color: #a23232; \
-		}";
+	const QString style = ThemeManager::tableStyle();
 
 	MidiControllerComboDelegate *comboDelegate =
 		new MidiControllerComboDelegate();
@@ -44,6 +55,17 @@ PortFilterSettingsWidget::PortFilterSettingsWidget(pk::PortDirection direction,
 	ui->m_pTblMidiChannelMessageFilter->setStyleSheet(style);
 	ui->m_pTblMidiChannelMessageFilter->setFocusPolicy(Qt::NoFocus);
 	createConnections();
+}
+
+void PortFilterSettingsWidget::changeEvent(QEvent *event) {
+	QWidget::changeEvent(event);
+	if (event && event->type() == QEvent::ApplicationPaletteChange) {
+		const QString style = ThemeManager::tableStyle();
+		ui->grprMidiSystemMessagesFilter->setStyleSheet(
+			ThemeManager::checkBoxStyle());
+		ui->m_pTblMidiControllerFilter->setStyleSheet(style);
+		ui->m_pTblMidiChannelMessageFilter->setStyleSheet(style);
+	}
 }
 
 PortFilterSettingsWidget::~PortFilterSettingsWidget() {
@@ -242,7 +264,7 @@ QVariant MidiControllerFilterTM::data(const QModelIndex &index,
 					   : Qt::Unchecked;
 		break;
 	case Qt::BackgroundRole:
-		return QColor(220, 220, 220);
+		return QGuiApplication::palette().color(QPalette::AlternateBase);
 	}
 	return QVariant();
 }
@@ -351,7 +373,7 @@ QVariant MidiChannelMessagesFilterTM::data(const QModelIndex &index,
 		}
 		break;
 	case Qt::BackgroundRole:
-		return QColor(220, 220, 220);
+		return QGuiApplication::palette().color(QPalette::AlternateBase);
 	}
 
 	return QVariant();

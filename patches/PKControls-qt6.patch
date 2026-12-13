@@ -1,7 +1,34 @@
 diff --git a/pkdial.cpp b/pkdial.cpp
-index 3253f61..90bbcd1 100644
+index 3253f61..29aa1e7 100644
 --- a/pkdial.cpp
 +++ b/pkdial.cpp
+@@ -162,7 +162,7 @@ float PKDial::angleToValue(float angle) {
+ void PKDial::drawDefaultScale(QPainter &painter) {
+ 	double angle = 0;
+ 	painter.save();
+-	QPen p = QPen(m_ColorMarker, m_iMarkerWidth);
++	QPen p = QPen(palette().color(QPalette::ButtonText), m_iMarkerWidth);
+ 	painter.setPen(p);
+ 	QLine l(0, static_cast<int>(m_RectDial.height() / 2.2), 0,
+ 			m_RectDial.height() / 2);
+@@ -183,7 +183,7 @@ void PKDial::drawDefaultScale(QPainter &painter) {
+ void PKDial::drawCustomScale(QPainter &painter) {
+ 	double angle = 0.;
+ 	painter.save();
+-	QPen p = QPen(m_ColorMarker, m_iMarkerWidth);
++	QPen p = QPen(palette().color(QPalette::ButtonText), m_iMarkerWidth);
+ 	painter.setPen(p);
+ 	QLine l(0, static_cast<int>(m_RectDial.height() / 2.2), 0,
+ 			m_RectDial.height() / 2);
+@@ -243,7 +243,7 @@ void PKDial::setDisplayValue(bool bDisplayValue) {
+ void PKDial::drawScalecalcScale(QPainter &painter) {
+ 	double angle = 0;
+ 	painter.save();
+-	QPen p = QPen(m_ColorMarker, m_iMarkerWidth);
++	QPen p = QPen(palette().color(QPalette::ButtonText), m_iMarkerWidth);
+ 	painter.setPen(p);
+ 	QLine l(0, static_cast<int>(m_RectDial.height() / 2.2), 0,
+ 			m_RectDial.height() / 2);
 @@ -373,7 +373,7 @@ void PKDial::setMinimum(float fMinimum) {
  void PKDial::wheelEvent(QWheelEvent *event) {
  	QPoint numDegrees = event->angleDelta() / 8;
@@ -11,11 +38,44 @@ index 3253f61..90bbcd1 100644
  		return;
  
  	bool pageStep =
+diff --git a/pkmixerbutton.cpp b/pkmixerbutton.cpp
+index fdf2ff3..ae1cea4 100644
+--- a/pkmixerbutton.cpp
++++ b/pkmixerbutton.cpp
+@@ -1,5 +1,6 @@
+ #include "pkmixerbutton.h"
+ 
++#include <QPalette>
+ #include <QPaintEvent>
+ #include <QPainter>
+ #include <iostream>
+@@ -20,8 +21,12 @@ void PKMixerButton::setActiveColor(QColor color) {
+ 
+ void PKMixerButton::init() {
+ 	std::stringstream ss;
+-	ss << "QToolButton { border: 1px solid #eeeeee; border-radius: 3px; "
+-		  "background-color: rgb(255,255,255);color: rgb(50,50,50);}";
++	ss << "QToolButton { border: 1px solid "
++	   << palette().color(QPalette::Mid).name().toStdString()
++	   << "; border-radius: 3px; background-color: "
++	   << palette().color(QPalette::Button).name().toStdString()
++	   << "; color: "
++	   << palette().color(QPalette::ButtonText).name().toStdString() << "; }";
+ 	ss << "QToolButton:checked { border:none; background: "
+ 		  "qradialgradient(cx:0, cy:0, "
+ 		  "radius: 1, fx:0.5, fy:0.5, stop:0 "
 diff --git a/pkslider.cpp b/pkslider.cpp
-index 52cc40e..0c96690 100644
+index 52cc40e..d10e2d3 100644
 --- a/pkslider.cpp
 +++ b/pkslider.cpp
-@@ -123,7 +123,7 @@ void PKSlider::setColorKnob(const QColor &ColorSurface) {
+@@ -1,5 +1,6 @@
+ #include "pkslider.h"
+ 
++#include <QPalette>
+ #include <QPainter>
+ #include <QWheelEvent>
+ #include <cmath>
+@@ -123,7 +124,7 @@ void PKSlider::setColorKnob(const QColor &ColorSurface) {
  void PKSlider::wheelEvent(QWheelEvent *event) {
  	QPoint numDegrees = event->angleDelta() / 8;
  
@@ -24,3 +84,12 @@ index 52cc40e..0c96690 100644
  		return;
  
  	bool pageStep =
+@@ -176,7 +177,7 @@ void PKSlider::drawCurrentValue(__attribute__((unused)) QPaintEvent *event,
+ 	painter.setPen(m_ColorKnob);
+ 	painter.setBrush(QBrush(m_ColorKnob));
+ 	painter.drawPath(path);
+-	QPen pen = QPen(Qt::GlobalColor::white);
++	QPen pen = QPen(palette().color(QPalette::ButtonText));
+ 	pen.setWidth(2);
+ 	painter.drawLine(left, pos, left + m_iSliderWith - 1, pos);
+ 	painter.restore();

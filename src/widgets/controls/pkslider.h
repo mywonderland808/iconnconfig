@@ -41,6 +41,7 @@ class PKSlider : public QSlider {
 	// QWidget interface
   protected:
 	void paintEvent(QPaintEvent *event) override;
+	void changeEvent(QEvent *event) override;
 
   private:
 	int m_iHalfSliderHeight = 8;

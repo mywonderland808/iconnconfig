@@ -33,7 +33,10 @@ class PortFilterSettingsWidget : public QWidget {
   signals:
 	void filterDataChanged(pk::PortDirection portFilterDirection);
 
-  private: // Methods
+  protected:
+	void changeEvent(QEvent *event) override;
+
+ private: // Methods
 	QTableWidgetItem *getCheckStateItem(bool checked);
 	void createConnections();
 

@@ -384,12 +384,21 @@ void MioMain::pollLiveMonitor() {
 		addDockWidget(Qt::BottomDockWidgetArea, m_pLogDock);
 		m_pUi->menuPanels->addAction(m_pLogDock->toggleViewAction());
 
+		// The log needs room for eight columns; give both bottom docks
+		// a usable share instead of squeezing the log into a corner.
+		m_pActivityDock->setMinimumWidth(380);
+		m_pLogDock->setMinimumWidth(760);
+
 		QSettings settings;
 		settings.beginGroup("Docks");
 		QByteArray state = settings.value("DockWindows").toByteArray();
 		settings.endGroup();
 		if (!state.isEmpty())
 			restoreState(state);
+		QTimer::singleShot(0, this, [this]() {
+			resizeDocks({m_pActivityDock, m_pLogDock}, {600, 900},
+						Qt::Horizontal);
+		});
 	}
 
 	m_pActivity->refresh();

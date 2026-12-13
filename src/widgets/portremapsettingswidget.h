@@ -30,7 +30,10 @@ class PortRemapSettingsWidget : public QWidget {
   signals:
 	void remapDataChanged(pk::PortDirection portRemapDirection);
 
-  private: // Methods
+  protected:
+	void changeEvent(QEvent *event) override;
+
+ private: // Methods
 	QTableWidgetItem *getCheckStateItem(bool checked);
 	void createConnections();
 

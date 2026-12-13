@@ -1,32 +1,33 @@
 #include "portremapsettingswidget.h"
+#include "../config/thememanager.h"
 #include "controls/midichannelcombodelegate.h"
 #include "controls/midicontrollercombodelegate.h"
 #include "ui_portremapsettingswidget.h"
 
+#include <QEvent>
+#include <QGuiApplication>
 #include <QLabel>
+#include <QPalette>
+#include <QSizePolicy>
 
 PortRemapSettingsWidget::PortRemapSettingsWidget(pk::PortDirection direction,
 												 QWidget *parent)
 	: QWidget(parent), ui(new Ui::PortRemapSettingsWidget),
 	  portRemapDirection(direction) {
-	const QString style = "QTableView { \
-			 gridline-color: #aaaaa8;  \
-			 padding: 0; \
-			 font-size: 8pt; \
-		} \
-		QTableView::indicator{ \
-			width: 14; \
-			height: 14; \
-			border-radius: 7px; \
-			border: 0; \
-		} \
-		QTableView::indicator:enabled{ \
-			background-color: #c9c9c9; \
-		} \
-		QTableView::indicator:checked{ \
-			background-color: #a23232; \
-		}";
 	ui->setupUi(this);
+	ui->gridLayout->setColumnStretch(1, 1);
+	ui->gridLayout->setRowStretch(0, 1);
+	ui->gridLayout->setRowStretch(1, 1);
+	ui->m_pGrpMidiChannelMessageRemap->setSizePolicy(
+		QSizePolicy::Expanding, QSizePolicy::Expanding);
+	ui->m_pTblMidiChannelMessageRemap->horizontalHeader()
+		->setSectionResizeMode(QHeaderView::Stretch);
+	ui->m_pTblMidiChannelMessageRemap->setSizePolicy(
+		QSizePolicy::Expanding, QSizePolicy::Expanding);
+	ui->gridLayout_3->setRowStretch(0, 1);
+	ui->m_pTblMidiControllerRemap->horizontalHeader()
+		->setStretchLastSection(true);
+	const QString style = ThemeManager::tableStyle();
 
 	MidiControllerComboDelegate *comboDelegate =
 		new MidiControllerComboDelegate();
@@ -49,6 +50,15 @@ PortRemapSettingsWidget::PortRemapSettingsWidget(pk::PortDirection direction,
 	ui->m_pTblMidiChannelMessageRemap->setStyleSheet(style);
 	ui->m_pTblMidiChannelMessageRemap->setFocusPolicy(Qt::NoFocus);
 	createConnections();
+}
+
+void PortRemapSettingsWidget::changeEvent(QEvent *event) {
+	QWidget::changeEvent(event);
+	if (event && event->type() == QEvent::ApplicationPaletteChange) {
+		const QString style = ThemeManager::tableStyle();
+		ui->m_pTblMidiControllerRemap->setStyleSheet(style);
+		ui->m_pTblMidiChannelMessageRemap->setStyleSheet(style);
+	}
 }
 
 PortRemapSettingsWidget::~PortRemapSettingsWidget() {
@@ -149,7 +159,7 @@ QVariant MidiControllerRemapTM::data(const QModelIndex &index, int role) const {
 					   : Qt::Unchecked;
 		break;
 	case Qt::BackgroundRole:
-		return QColor(220, 220, 220);
+		return QGuiApplication::palette().color(QPalette::AlternateBase);
 	}
 	return QVariant();
 }
@@ -273,7 +283,7 @@ QVariant MidiChannelMessagesRemapTM::data(const QModelIndex &index,
 		}
 		break;
 	case Qt::BackgroundRole:
-		return QColor(220, 220, 220);
+		return QGuiApplication::palette().color(QPalette::AlternateBase);
 	}
 	return QVariant();
 }

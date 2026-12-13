@@ -3,6 +3,7 @@
 
 #include "../device.h"
 #include <QHash>
+#include <QVector>
 #include <QWidget>
 
 class QLabel;
@@ -19,6 +20,8 @@ class MidiActivityWidget : public QWidget {
 	Device *m_pDevice;
 	QWidget *m_pLedGrid;
 	QHash<int, QLabel *> m_portLeds;
+	QHash<int, QLabel *> m_groupLeds;
+	QHash<int, QVector<int>> m_groupPorts;
 };
 
 #endif // MIDIACTIVITYWIDGET_H

@@ -186,10 +186,9 @@ void UsbHostWidget::refresh() {
 	for (int row = 0; row < m_portIds.size(); ++row) {
 		int portId = m_portIds.at(row);
 		auto *nameItem = new QTableWidgetItem(
-			QString("HST %1 (MIDI ID %2)")
-				.arg(m_hostPortNumbers.at(row))
-				.arg(portId));
+			QString("HST %1").arg(m_hostPortNumbers.at(row)));
 		nameItem->setFlags(nameItem->flags() & ~Qt::ItemIsEditable);
+		nameItem->setToolTip(tr("USB host port, MIDI port ID %1").arg(portId));
 		m_pTable->setItem(row, 0, nameItem);
 
 		auto *combo = new QComboBox();
@@ -236,6 +235,9 @@ void UsbHostWidget::refresh() {
 		m_pTable->setItem(row, 2, portItem);
 	}
 	m_pTable->resizeColumnsToContents();
+	m_pTable->setColumnWidth(1, 300);
+	for (int row = 0; row < m_pTable->rowCount(); ++row)
+		m_pTable->setRowHeight(row, 26);
 }
 
 QComboBox *UsbHostWidget::comboForRow(int row) const {
