@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Default (Release)",
+      "description": "Release build into build/",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_INSTALL_PREFIX": "/usr/local"
+      }
+    },
+    {
+      "name": "screenshots",
+      "displayName": "Screenshot harness (Release)",
+      "description": "Build with the developer-only --screenshots option",
+      "inherits": "default",
+      "binaryDir": "${sourceDir}/build-screenshots",
+      "cacheVariables": {
+        "ICONNCONFIG_ENABLE_SCREENSHOTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default"
+    },
+    {
+      "name": "screenshots",
+      "configurePreset": "screenshots"
+    }
+  ]
+}

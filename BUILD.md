@@ -5,24 +5,27 @@ protocol to configure iConnectivity MIDI interfaces such as the mio10.
 
 ## Requirements
 
-- Qt 6 development packages (Core, Widgets; `qt6-tools` for `qmake6`)
+- CMake 3.21 or newer
+- Qt 6 development packages (Core, Gui, Widgets)
 - ALSA development headers
 - libusb-1.0 development headers
 - A C++17 compiler (GCC or Clang)
-- Git (to fetch the sibling `PKControls` widget library)
+
+The patched `PKControls` widget library is vendored in
+`third_party/PKControls`, so no network access or extra checkout is needed.
 
 On Fedora:
 
 ```bash
-sudo dnf install qt6-qtbase-devel qt6-qttools-devel alsa-lib-devel \
-                 libusb1-devel gcc-c++ git
+sudo dnf install cmake qt6-qtbase-devel alsa-lib-devel \
+                 libusb1-devel gcc-c++
 ```
 
 On Debian/Ubuntu:
 
 ```bash
-sudo apt install qt6-base-dev qt6-tools-dev libasound2-dev \
-                 libusb-1.0-0-dev g++ git
+sudo apt install cmake qt6-base-dev libasound2-dev \
+                 libusb-1.0-0-dev g++
 ```
 
 ## Recommended build
@@ -30,64 +33,69 @@ sudo apt install qt6-base-dev qt6-tools-dev libasound2-dev \
 From the repository root:
 
 ```bash
-./build.sh
+cmake --preset default
+cmake --build --preset default
+./build/iconnconfig
 ```
 
-This fetches the `PKControls` dependency into a sibling folder, applies
-`patches/PKControls-qt6.patch` if needed, then builds out of source in
-`build/`. The resulting binary is `build/iconnconfig`.
-
-To install system-wide:
+The `default` preset configures a Release build in `build/` with an install
+prefix of `/usr/local`. You can override any cache variable at configure
+time:
 
 ```bash
-./scripts/install.sh /usr/local
+cmake --preset default -DCMAKE_INSTALL_PREFIX=/usr
 ```
 
-or with explicit qmake targets:
+The project supports ordinary out-of-source builds without presets as well:
 
 ```bash
-./build.sh /usr/local
-sudo make -C build install
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
-This installs the binary, the `.desktop` file and the 128×128 icon under
-the configured prefix (default `/usr/local`). To remove those installed
-files later:
+## Install / uninstall
 
 ```bash
-./scripts/uninstall.sh
-# or: sudo make -C build uninstall
+sudo cmake --install build
+sudo cmake --build build --target uninstall
 ```
 
-Uninstall uses the prefix configured in `build/Makefile` and keeps user
-settings under `~/.config/iConnConfig`.
+The install includes the binary, a `.desktop` entry, a 128×128 icon and the
+license. The uninstall target uses `build/install_manifest.txt`, so it
+removes exactly what was installed. User settings under
+`~/.config/iConnConfig` are kept.
 
-## Manual build
-
-The project supports both in-source and out-of-source qmake builds:
+Packagers can stage into a directory without root privileges:
 
 ```bash
-./scripts/setup-pkcontrols.sh
-mkdir -p build && cd build
-qmake6 ../iConnConfig.pro PREFIX=/usr
-make -j$(nproc)
+DESTDIR=/tmp/iconnconfig-stage cmake --install build
+DESTDIR=/tmp/iconnconfig-stage cmake --build build --target uninstall
 ```
 
 ## Debug screenshot harness
 
 A developer-only `--screenshots <dir>` option renders all pages and dialogs
-to PNG files. It is not compiled into normal builds:
+to PNG files. It is not compiled into normal builds. A separate preset keeps
+it out of the regular build tree:
 
 ```bash
-cd build
-rm -f main.o iconnconfig   # force rebuild with the new define
-qmake6 ../iConnConfig.pro "CONFIG+=debug_screenshots"
-make
-./iconnconfig --screenshots /tmp/iconnconfig-shots
+cmake --preset screenshots
+cmake --build --preset screenshots
+./build-screenshots/iconnconfig --screenshots /tmp/iconnconfig-shots
 ```
 
 ## Packaging
 
-An Arch Linux `PKGBUILD` is included (`makepkg -si`). AppImage and Flatpak
-packages are not provided: both complicate the ALSA sequencer and USB
-access that this tool needs.
+CPack produces distro-neutral archives that need no distro-specific
+tooling on the build host:
+
+```bash
+cmake --preset default -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build --preset default
+cmake --build build --target package   # build/*.tar.gz and build/*.tar.zst
+```
+
+CPack does not provide an Arch Linux (`.pkg.tar.*`) generator. Arch users
+can install from the staged install tree with their own `PKGBUILD`, or use
+`cmake --install` directly. AppImage and Flatpak are not provided: both
+complicate access to the ALSA sequencer and USB host ports.

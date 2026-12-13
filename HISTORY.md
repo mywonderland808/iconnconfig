@@ -28,4 +28,5 @@ primary focus.
 - Fixed SysEx transaction matching and several startup crashes
 - Added USB-host device assignment, config export/import and live monitoring
 - Added system/light/dark themes and readable table styling
-- Reworked build tooling for out-of-source builds and reproducible PKControls patching
+- Reworked build tooling: CMake out-of-source builds, CPack packaging and
+  vendored, patched PKControls widgets for reproducible offline builds

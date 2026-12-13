@@ -12,9 +12,9 @@
 - Status LEDs for device link and attached USB MIDI devices
 - Many GUI fixes: checkbox contrast, column alignment, remembered tabs,
   compact activity layout and corrected routing labels
-- Build tooling: out-of-source builds via `./build.sh`, pkg-config for
-  ALSA/libusb, single version constant, Arch PKGBUILD, install/uninstall
-  scripts
+- Build tooling: CMake presets and out-of-source builds, pkg-config for
+  ALSA/libusb, vendored PKControls, CPack distro-neutral archives, an
+  uninstall target and a single version constant
 
 ## Earlier versions
 

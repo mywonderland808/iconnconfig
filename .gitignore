@@ -1,10 +1,21 @@
-iConnConfig.pro.user*
-Makefile
-.qmake.stash
+# Build directories (out-of-source)
+/build/
+/build-*/
+
+# Qt / CMake user and generated files
+*.pro.user*
+CMakeLists.txt.user
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+install_manifest.txt
 *.o
 moc_*.cpp
 qrc_*.cpp
 ui_*.h
 moc_predefs.h
-iconnconfig
-build/
+
+# Built binary when built in-source
+/iconnconfig

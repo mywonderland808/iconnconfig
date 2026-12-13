@@ -21,38 +21,32 @@ see [AUTHOR.md](AUTHOR.md) and [LICENSE.md](LICENSE.md).
 
 ## Build and run
 
-See [BUILD.md](BUILD.md) for dependencies and details.
+See [BUILD.md](BUILD.md) for dependencies and details. The patched
+`PKControls` widgets are vendored in `third_party/PKControls`, so no extra
+download is needed.
 
 ```bash
-./build.sh
+cmake --preset default
+cmake --build --preset default
 ./build/iconnconfig
 ```
-
-`build.sh` fetches the sibling `PKControls` dependency, applies the Qt6
-patch if needed, and builds out of source into `build/`.
 
 ## Install / uninstall
 
 ```bash
-./scripts/install.sh /usr/local   # build and install (uses sudo if needed)
-./scripts/uninstall.sh            # remove installed files
+sudo cmake --install build
+sudo cmake --build build --target uninstall
 ```
 
-You can also run the qmake targets directly:
-
-```bash
-sudo make -C build install
-sudo make -C build uninstall
-```
-
-The install includes the binary, a `.desktop` entry and a 128×128 icon.
-User settings are stored in `~/.config/iConnConfig/iConnConfig.conf` and are
+The install includes the binary, a `.desktop` entry, a 128×128 icon and the
+license. The uninstall target removes exactly the installed files. User
+settings are stored in `~/.config/iConnConfig/iConnConfig.conf` and are
 **not** removed by uninstall. Settings from the old `punkt-k` path are
 migrated automatically on first start.
 
-An Arch Linux `PKGBUILD` is included (`makepkg -si`). AppImage and Flatpak
-packages are intentionally not provided yet: both complicate access to the
-ALSA sequencer and USB host ports that this tool needs.
+CPack produces distro-neutral `.tar.gz` / `.tar.zst` archives with
+`cmake --build build --target package`. AppImage and Flatpak are not
+provided: both complicate access to the ALSA sequencer and USB host ports.
 
 ## Configuration export / import
 
