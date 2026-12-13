@@ -7,7 +7,6 @@ RetSetEthernetPortInfo::RetSetEthernetPortInfo(Device *device)
 }
 
 void RetSetEthernetPortInfo::parseAnswerData() {
-	std::cout << "parseAnswerData" << std::endl;
 	m_iCommandVersionNumber = m_pData->at(0);
 	m_pPortId = new BYTE_VECTOR(m_pData->begin() + 1, m_pData->begin() + 3);
 	m_MethodFlag = static_cast<IPFlags>(m_pData->at(3));

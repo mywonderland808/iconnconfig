@@ -74,6 +74,20 @@
     <addaction name="separator"/>
     <addaction name="menuSelect"/>
    </widget>
+   <widget class="QMenu" name="menuView">
+    <property name="title">
+     <string>View</string>
+    </property>
+    <widget class="QMenu" name="menuTheme">
+     <property name="title">
+      <string>Theme</string>
+     </property>
+     <addaction name="actionThemeSystem"/>
+     <addaction name="actionThemeLight"/>
+     <addaction name="actionThemeDark"/>
+    </widget>
+    <addaction name="menuTheme"/>
+   </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
      <string>Help</string>
@@ -91,9 +105,34 @@
    </widget>
    <addaction name="menuMio10_Config"/>
    <addaction name="menuDevice"/>
+   <addaction name="menuView"/>
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
+  <action name="actionThemeSystem">
+   <property name="text">
+    <string>System</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </action>
+  <action name="actionThemeLight">
+   <property name="text">
+    <string>Light</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </action>
+  <action name="actionThemeDark">
+   <property name="text">
+    <string>Dark</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </action>
   <action name="actionExportConfig">
    <property name="text">
     <string>Export Configuration...</string>

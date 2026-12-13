@@ -65,7 +65,6 @@ void PortsWidget::getMidiPortSections(Device *device) {
 }
 
 QWidget *PortsWidget::createWidget(MultiInfoListEntry *entry) {
-	std::cout << "create PortsWidget" << std::endl;
 	std::shared_ptr<RetSetMidiPortInfo> midiPortInfo =
 		std::dynamic_pointer_cast<RetSetMidiPortInfo>(entry->message);
 	int portNumber = static_cast<int>(midiPortInfo->getPortId());

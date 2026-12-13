@@ -15,6 +15,15 @@ TEMPLATE = app
 CONFIG += c++17
 QMAKE_CXXFLAGS += -std=c++17
 
+# Optional developer-only screenshot harness. Not part of normal builds:
+#   qmake6 iConnConfig.pro "CONFIG+=debug_screenshots"
+#   ./iconnconfig --screenshots <directory>
+debug_screenshots {
+    DEFINES += ICONNCONFIG_SCREENSHOTS
+    SOURCES += src/debug/screenshottools.cpp
+    HEADERS += src/debug/screenshottools.h
+}
+
 # option for building a debian package
 build_deb {
     DESTDIR = build
@@ -71,6 +80,7 @@ SOURCES +=\
     src/devicedetection.cpp \
     src/config/configuration.cpp \
     src/config/deviceconfig.cpp \
+    src/config/thememanager.cpp \
     src/devicedetectionprocessor.cpp \
     src/sysex/retmixerinputcontrol.cpp \
     src/sysex/retmixermetervalue.cpp \
@@ -232,6 +242,7 @@ HEADERS  += \
     src/widgets/controls/portbutton.h \
     src/widgets/portroutingwidget.h \
     src/config/deviceconfig.h \
+    src/config/thememanager.h \
     src/sysex/getmidiportinfo.h \
     src/sysex/getmidiportdetail.h \
     src/sysex/retsetmidiportdetail.h \

@@ -2,6 +2,7 @@
 #include "aboutdialog.h"
 #include "config/configuration.h"
 #include "config/deviceconfig.h"
+#include "config/thememanager.h"
 #include "devicedetection.h"
 #include "sysex/communicationexception.h"
 #include "sysex/midi.h"
@@ -26,6 +27,7 @@
 #include <QCloseEvent>
 #include <QFile>
 #include <QFileDialog>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QMessageBox>
 #include <QPixmap>
@@ -34,6 +36,7 @@
 #include <QShowEvent>
 #include <QSocketNotifier>
 #include <QStyle>
+#include <QStyleHints>
 #include <QTimer>
 #include <QToolButton>
 #include <QtDebug>
@@ -45,6 +48,7 @@ MioMain *MioMain::pMainWindow = nullptr;
 MioMain::MioMain(QCommandLineParser *parser, QWidget *parent)
 	: QMainWindow(parent), m_pUi(new Ui::MioMain) {
 	m_pUi->setupUi(this);
+	ThemeManager::apply();
 	pMainWindow = this;
 	setDockOptions(QMainWindow::AnimatedDocks | QMainWindow::ForceTabbedDocks |
 				   QMainWindow::VerticalTabs);
@@ -659,6 +663,25 @@ void MioMain::connectSignals() {
 			SLOT(exportConfiguration()));
 	connect(this->m_pUi->actionImportConfig, SIGNAL(triggered()), this,
 			SLOT(importConfiguration()));
+
+	auto *themeGroup = new QActionGroup(this);
+	themeGroup->setExclusive(true);
+	QAction *themeActions[] = {m_pUi->actionThemeSystem,
+							   m_pUi->actionThemeLight,
+							   m_pUi->actionThemeDark};
+	for (int i = 0; i < 3; ++i) {
+		themeGroup->addAction(themeActions[i]);
+		themeActions[i]->setChecked(i == ThemeManager::mode());
+		connect(themeActions[i], &QAction::triggered, this,
+				[this, i](bool) {
+					ThemeManager::setMode(static_cast<ThemeManager::Mode>(i));
+				});
+	}
+	connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
+			this, [](Qt::ColorScheme) {
+				if (ThemeManager::mode() == ThemeManager::System)
+					ThemeManager::apply();
+			});
 }
 
 void MioMain::exportConfiguration() {

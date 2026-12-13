@@ -1,7 +1,9 @@
 #include "infotablewidget.h"
 
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QHeaderView>
+#include <QPalette>
 
 InfoTableWidget::InfoTableWidget(
 	QWidget *parent,
@@ -10,7 +12,8 @@ InfoTableWidget::InfoTableWidget(
 	: QWidget(parent), m_pRetSetInfos(retSetInfos) {
 
 	QGridLayout *lo = new QGridLayout();
-	QPalette qp;
+	const QColor mutedText =
+		QGuiApplication::palette().color(QPalette::Disabled, QPalette::Text);
 
 	setLayout(lo);
 
@@ -32,12 +35,12 @@ InfoTableWidget::InfoTableWidget(
 			QTableWidgetItem *itemType = new QTableWidgetItem(
 				QString::number(static_cast<int>(infoItem)));
 
-			name->setForeground(qp.dark());
+			name->setForeground(mutedText);
 			name->setFlags(name->flags() & ~Qt::ItemIsEditable);
 
 			if (!info->isItemEditable()) {
 				value->setFlags(value->flags() & ~Qt::ItemIsEditable);
-				value->setForeground(qp.dark());
+				value->setForeground(mutedText);
 			}
 			m_pTableWidget->setItem(i, 0, name);
 			m_pTableWidget->setItem(i, 1, value);

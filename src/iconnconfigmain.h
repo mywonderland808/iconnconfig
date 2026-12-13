@@ -31,6 +31,11 @@ class MioMain : public QMainWindow {
 	CentralWidget *getCentralDeviceWidget() const;
 	static MioMain *getMainWin();
 
+#ifdef ICONNCONFIG_SCREENSHOTS
+	// Developer-only: render all visible pages/dialogs to PNG files.
+	void captureScreenshots(const QString &dir);
+#endif
+
   protected:
 	void closeEvent(QCloseEvent *event) override;
 	void changeEvent(QEvent *event) override;
