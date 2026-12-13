@@ -24,6 +24,15 @@ make -j$(nproc)
 `PKControls` must live in a sibling directory (`../PKControls`) because the
 qmake project includes `*.pri` files from there.
 
+## Live monitoring
+
+A **Live Monitor** dock shows per-port MIDI activity (green = input,
+blue = output, cyan = both), queried from the device with
+`GetMIDIMonitor` (0x70), plus a timestamped log of every SysEx message
+sent to or received from the device. Two LEDs in the status bar show
+whether the device responds and whether USB MIDI devices are attached.
+All polling runs through a single serialized 500 ms timer.
+
 ## Configuration export / import
 
 The complete mio10 configuration (device name, Ethernet, global MIDI

@@ -148,6 +148,9 @@ enum Command {
 	RET_MIXER_METER_VALUES, /*!< retrieve the meter values for the audio
 							 * mixer
 							 */
+
+	GET_MIDI_MONITOR = 0x70, /*!< query MIDI activity indicators */
+	RET_MIDI_MONITOR,        /*!< answer with MIDI activity indicators */
 };
 
 namespace pk {

@@ -4,12 +4,15 @@
 #include "devicedetection.h"
 #include "sysex/saverestore.h"
 #include "widgets/centralwidget.h"
+#include "widgets/livemonitorwidget.h"
 
 #include <QCommandLineParser>
 #include <QFile>
+#include <QLabel>
 #include <QMainWindow>
 #include <QSettings>
 #include <QShowEvent>
+#include <QTimer>
 #include <QToolBar>
 #include <QTranslator>
 
@@ -72,6 +75,7 @@ class MioMain : public QMainWindow {
 
 	void readConfigurationFromFile();
 	void writeConfigurtionToFile();
+	void pollLiveMonitor();
 
   private:
 	// Members
@@ -87,6 +91,11 @@ class MioMain : public QMainWindow {
 	Device *m_pCurrentDevice = nullptr;
 
 	QActionGroup *m_pDevicesGroup = nullptr;
+	QLabel *m_pLinkLed = nullptr;
+	QLabel *m_pUsbLed = nullptr;
+	QTimer *m_pMonitorTimer = nullptr;
+	LiveMonitorWidget *m_pLiveMonitor = nullptr;
+	int m_monitorTicks = 0;
 	QTranslator
 		m_translator; /*'''< contains the translations for this application*/
 	QTranslator m_translatorQt; /*'''< contains the translations for qt*/

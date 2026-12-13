@@ -290,6 +290,7 @@ CommandAcceptedAnswers SysExMessage::commandAcceptedAnswers = {
 	{GET_MIDI_PORT_DETAIL, AcceptedAnswers{RET_SET_MIDI_PORT_DETAIL, ACK}},
 	{RET_SET_MIDI_PORT_DETAIL, AcceptedAnswers{ACK}},
 	{GET_USB_HOST_MIDI_DETAIL, AcceptedAnswers{RET_USB_HOST_MIDI_DETAIL, ACK}},
+	{GET_MIDI_MONITOR, AcceptedAnswers{RET_MIDI_MONITOR, ACK}},
 	{GET_AUDIO_GLOBAL_PARM, AcceptedAnswers{RET_SET_AUDIO_GLOBAL_PARM}},
 	{RET_SET_AUDIO_GLOBAL_PARM, AcceptedAnswers{ACK}},
 	{GET_AUDIO_PORT_PARM, AcceptedAnswers{RET_SET_AUDIO_PORT_PARM, ACK}},

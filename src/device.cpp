@@ -1,4 +1,5 @@
 #include "device.h"
+#include "config/sysexlog.h"
 #include "sysex/communicationexception.h"
 #include "sysex/getaudiochannelname.h"
 #include "sysex/getaudioglobalparm.h"
@@ -157,6 +158,7 @@ bool Device::setupMidi() {
 
 void Device::sentSysex(BYTE_VECTOR *data) {
 	setLastSendMessage(data);
+	SysExLog::instance().append(true, *data);
 	midiout->sendMessage(data);
 }
 
@@ -223,6 +225,7 @@ BYTE_VECTOR *Device::retrieveSysex() {
 	} catch (...) {
 		throw;
 	}
+	SysExLog::instance().append(false, *data);
 	setLastRetrieveMessage(data);
 	return data;
 }

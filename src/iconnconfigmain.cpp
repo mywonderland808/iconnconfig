@@ -5,9 +5,13 @@
 #include "config/thememanager.h"
 #include "devicedetection.h"
 #include "sysex/communicationexception.h"
+#include "sysex/getdevice.h"
+#include "sysex/getusbhostmididevicedetail.h"
 #include "sysex/midi.h"
 #include "sysex/protocolexception.h"
 #include "sysex/retcommandlist.h"
+#include "sysex/retsetmidiinfo.h"
+#include "sysex/retusbhostmididevicedetail.h"
 #include "ui_iconnconfigmain.h"
 #include "widgets/audioportswidget.h"
 #include "widgets/audiowidget.h"
@@ -24,6 +28,7 @@
 
 #include <QActionGroup>
 #include <QApplication>
+#include <QDockWidget>
 #include <QCloseEvent>
 #include <QFile>
 #include <QFileDialog>
@@ -50,6 +55,22 @@ MioMain::MioMain(QCommandLineParser *parser, QWidget *parent)
 	m_pUi->setupUi(this);
 	ThemeManager::apply();
 	pMainWindow = this;
+
+	m_pLinkLed = new QLabel(this);
+	m_pUsbLed = new QLabel(this);
+	for (QLabel *led : {m_pLinkLed, m_pUsbLed}) {
+		led->setText(QStringLiteral("●"));
+		led->setStyleSheet(
+			QStringLiteral("QLabel { color: #777; font-size: 16px; }"));
+		led->setToolTip(tr("Unknown"));
+		m_pUi->statusBar->addPermanentWidget(led);
+	}
+
+	m_pMonitorTimer = new QTimer(this);
+	m_pMonitorTimer->setInterval(500);
+	connect(m_pMonitorTimer, &QTimer::timeout, this,
+			&MioMain::pollLiveMonitor);
+	m_pMonitorTimer->start();
 	setDockOptions(QMainWindow::AnimatedDocks | QMainWindow::ForceTabbedDocks |
 				   QMainWindow::VerticalTabs);
 	if (parser->isSet("filename")) {
@@ -332,6 +353,74 @@ void MioMain::writeConfigurtionToFile() {
 		return;
 	}
 	file.write(QJsonDocument(config).toJson(QJsonDocument::Indented));
+}
+
+void MioMain::pollLiveMonitor() {
+	if (!m_pCurrentDevice)
+		return;
+	++m_monitorTicks;
+
+	if (!m_pLiveMonitor) {
+		auto *dock = new QDockWidget(tr("Live Monitor"), this);
+		m_pLiveMonitor = new LiveMonitorWidget(m_pCurrentDevice, dock);
+		dock->setWidget(m_pLiveMonitor);
+		addDockWidget(Qt::BottomDockWidgetArea, dock);
+	}
+
+	m_pLiveMonitor->refreshMonitor();
+	m_pLiveMonitor->refreshLog();
+
+	// Device link: a single GetDevice round-trip, no slow retry loop.
+	if (m_monitorTicks % 20 == 1) {
+		bool ok = false;
+		try {
+			GetDevice query(m_pCurrentDevice);
+			query.setDebug(false);
+			ok = (query.execute() == 0);
+		} catch (...) {
+			ok = false;
+		}
+		m_pLinkLed->setStyleSheet(
+			ok ? QStringLiteral("QLabel { color: #40c040; font-size: 16px; }")
+			   : QStringLiteral("QLabel { color: #c04040; font-size: 16px; }"));
+		m_pLinkLed->setToolTip(ok ? tr("Device is connected and responding")
+								  : tr("Device does not respond"));
+	}
+
+	// USB host devices: poll slowly, the query walks all host IDs.
+	if (m_monitorTicks % 120 == 1) {
+		int count = 0;
+		std::shared_ptr<RetSetMidiInfo> info = m_pCurrentDevice->getMidiInfo();
+		int jacks = info ? info->getUsbHostJacks() : 1;
+		int ids = info ? info->getUsbMidiHostPorts() : 10;
+		if (jacks < 1)
+			jacks = 1;
+		if (ids < 1)
+			ids = 10;
+		for (int jack = 1; jack <= jacks; ++jack) {
+			for (int id = 1; id <= ids; ++id) {
+				GetUsbHostMidiDeviceDetail query(m_pCurrentDevice);
+				query.setDebug(false);
+				query.setHostJack(jack);
+				query.setHostId(id);
+				try {
+					auto answer = std::dynamic_pointer_cast<
+						RetUsbHostMidiDeviceDetail>(query.querySmart());
+					if (answer && answer->isConnected())
+						++count;
+				} catch (...) {
+					// ignore unsupported combinations
+				}
+			}
+		}
+		m_pUsbLed->setStyleSheet(
+			count > 0
+				? QStringLiteral("QLabel { color: #40c040; font-size: 16px; }")
+				: QStringLiteral("QLabel { color: #777; font-size: 16px; }"));
+		m_pUsbLed->setToolTip(
+			count > 0 ? tr("%1 USB MIDI device(s) connected").arg(count)
+					  : tr("No USB MIDI device connected"));
+	}
 }
 
 void MioMain::restoreFromDevice() {

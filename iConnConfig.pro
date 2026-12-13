@@ -81,6 +81,9 @@ SOURCES +=\
     src/config/configuration.cpp \
     src/config/deviceconfig.cpp \
     src/config/thememanager.cpp \
+    src/config/sysexlog.cpp \
+    src/sysex/getmidimonitor.cpp \
+    src/sysex/retmidimonitor.cpp \
     src/devicedetectionprocessor.cpp \
     src/sysex/retmixerinputcontrol.cpp \
     src/sysex/retmixermetervalue.cpp \
@@ -124,6 +127,7 @@ SOURCES +=\
     src/sysex/getusbhostmididevicedetail.cpp \
     src/sysex/retusbhostmididevicedetail.cpp \
     src/widgets/usbhostwidget.cpp \
+    src/widgets/livemonitorwidget.cpp \
     src/sysex/getmidiportroute.cpp \
     src/sysex/retsetmidiportroute.cpp \
     src/sysex/saverestore.cpp \
@@ -243,12 +247,16 @@ HEADERS  += \
     src/widgets/portroutingwidget.h \
     src/config/deviceconfig.h \
     src/config/thememanager.h \
+    src/config/sysexlog.h \
+    src/sysex/getmidimonitor.h \
+    src/sysex/retmidimonitor.h \
     src/sysex/getmidiportinfo.h \
     src/sysex/getmidiportdetail.h \
     src/sysex/retsetmidiportdetail.h \
     src/sysex/getusbhostmididevicedetail.h \
     src/sysex/retusbhostmididevicedetail.h \
     src/widgets/usbhostwidget.h \
+    src/widgets/livemonitorwidget.h \
     src/widgets/portdisplayhelper.h \
     src/sysex/getmidiportroute.h \
     src/sysex/retsetmidiportroute.h \
