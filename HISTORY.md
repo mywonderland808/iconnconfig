@@ -1,7 +1,7 @@
 # History
 
 This file preserves historical notes from the upstream project and its
-Qt6 fork. For current changes see [RELEASENOTES.md](RELEASENOTES.md).
+Qt6 fork. For current changes see [CHANGELOG.md](CHANGELOG.md).
 
 ## Upstream project
 
