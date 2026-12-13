@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(iconnconfig
-    VERSION 0.5
+    VERSION 0.6
     DESCRIPTION "Configuration utility for iConnectivity MIDI interfaces"
     LANGUAGES CXX)
 

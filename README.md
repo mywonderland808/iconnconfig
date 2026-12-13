@@ -1,5 +1,8 @@
 # iConnConfig
 
+> **Maintained fork (Qt 6).** Check out the `main` branch — this is where
+> development continues. The `master` branch is the archived upstream line.
+
 A Linux configuration utility for iConnectivity MIDI interfaces. This Qt 6
 fork focuses on the mio10 and the Classic SysEx protocol (command version 1).
 It also retains the upstream audio-device configuration code.

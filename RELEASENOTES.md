@@ -1,6 +1,15 @@
 # Release notes
 
-## 0.5 (current)
+## 0.6 (current)
+
+- Migrated the build to CMake with `CMakePresets.json` and CPack archives
+- Vendored the patched PKControls widgets for offline, reproducible builds
+- Added install/uninstall targets and plain CMake build/install workflow
+- Added clang-format / clang-tidy integration with changed-lines-only formatting
+- Resolved compiler warnings and normalized source line endings
+- Reorganized the fork onto a dedicated `main` branch with Conventional Commits
+
+## 0.5
 
 - Qt 6 port with palette-driven light/dark/system themes
 - mio10 Classic SysEx support: device info, IP, routing, filters, remaps,
