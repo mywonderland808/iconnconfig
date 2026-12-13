@@ -14,7 +14,7 @@ AudioPortParmWidget::AudioPortParmWidget(
 	  m_pRetSetAudioPortParm(retSetAudioPortParm) {
 	ui->setupUi(this);
 	m_pRegExpValidator = new QRegularExpressionValidator(
-		QRegularExpression("[0-9a-zA-Z -_]+"));
+		QRegularExpression("[0-9a-zA-Z _-]+"));
 	setData();
 	m_pUpdateTimer = new QTimer();
 	m_pUpdateTimer->setSingleShot(true);

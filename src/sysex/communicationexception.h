@@ -48,7 +48,7 @@ public:
 	virtual ~CommunicationException();
 	// getter
 	CommunicationErrorCode getErrorCode() { return m_code; }
-	std::string getErrorMessage() {
+	std::string getErrorMessage() const {
 		if (m_sErrorString.size() > 0)
 			return m_sErrorString;
 		std::stringstream e;

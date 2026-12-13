@@ -10,12 +10,14 @@
 
 #include <QApplication>
 #include <QComboBox>
+#include <QDialog>
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QMap>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSettings>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 
@@ -23,9 +25,22 @@
 #include <iostream>
 
 UsbHostWidget::UsbHostWidget(Device *device, QWidget *parent)
-	: QWidget(parent, Qt::Window), m_pDevice(device) {
+	: QDialog(parent), m_pDevice(device) {
 	buildUi();
+	QSettings settings;
+	settings.beginGroup("UsbHostWindow");
+	if (settings.contains("geometry"))
+		restoreGeometry(settings.value("geometry").toByteArray());
+	settings.endGroup();
 	refresh();
+}
+
+void UsbHostWidget::done(int r) {
+	QSettings settings;
+	settings.beginGroup("UsbHostWindow");
+	settings.setValue("geometry", saveGeometry());
+	settings.endGroup();
+	QDialog::done(r);
 }
 
 void UsbHostWidget::buildUi() {
@@ -73,9 +88,15 @@ void UsbHostWidget::refresh() {
 	m_pStatus->setText(tr("Scanning USB host ports..."));
 	QApplication::processEvents();
 
+	MidiPortInfos *portInfos = m_pDevice->getMidiPortInfos();
+	if (!portInfos || !m_pDevice->getMidiInfo()) {
+		m_pStatus->setText(
+			tr("Device information is not available; close and reopen the device."));
+		return;
+	}
+
 	// Discover the MIDI port IDs of all USB host ports.
-	for (auto it = m_pDevice->getMidiPortInfos()->begin();
-		 it != m_pDevice->getMidiPortInfos()->end(); ++it) {
+	for (auto it = portInfos->begin(); it != portInfos->end(); ++it) {
 		int section = it->first;
 		auto portType = static_cast<MidiPortType>(section >> 8);
 		if (portType != USB_HOST)
@@ -241,8 +262,10 @@ void UsbHostWidget::autoAssign() {
 		for (int p = 1; p <= dev.portCount() && row < m_pTable->rowCount();
 			 ++p, ++row) {
 			int index = indexOfEntry(dev.hostId, p);
-			if (auto *combo = comboForRow(row))
-				combo->setCurrentIndex(index);
+			if (index >= 0) {
+				if (auto *combo = comboForRow(row))
+					combo->setCurrentIndex(index);
+			}
 		}
 	}
 	if (row < m_pTable->rowCount()) {
@@ -270,6 +293,11 @@ void UsbHostWidget::releaseAll() {
 }
 
 void UsbHostWidget::applyReservation() {
+	if (m_portIds.isEmpty()) {
+		QMessageBox::information(this, tr("USB Host Devices"),
+								 tr("No USB host ports are available."));
+		return;
+	}
 	QVector<int> selectedHost(m_pTable->rowCount(), 0);
 	QVector<int> selectedPort(m_pTable->rowCount(), 0);
 	for (int row = 0; row < m_pTable->rowCount(); ++row) {

@@ -192,7 +192,7 @@ unsigned long DeviceDetectionProcessor::detectDevices() {
 	try {
 		d = devices->at(defaultDeviceSerialNumber);
 		d->setDefault(true);
-	} catch (std::out_of_range) {
+	} catch (const std::out_of_range &) {
 		if (devices->size() > 0) {
 			d = devices->begin()->second;
 			d->setDefault(true);

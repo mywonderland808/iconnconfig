@@ -80,6 +80,7 @@ class MioMain : public QMainWindow {
 
 	QSettings *m_pConfiguration = nullptr;
 
+	QActionGroup *m_pDevicesGroup = nullptr;
 	QTranslator
 		m_translator; /*'''< contains the translations for this application*/
 	QTranslator m_translatorQt; /*'''< contains the translations for qt*/

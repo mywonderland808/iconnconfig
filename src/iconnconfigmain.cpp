@@ -24,7 +24,6 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
-#include <QEventLoop>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>
@@ -100,15 +99,20 @@ void MioMain::openDefaultDevice() {
 }
 
 void MioMain::addDevicesToSelectionMenu(unsigned long defaultDeviceSN) {
+	// This can be called again when the detection dialog is accepted.
+	// Rebuild the menu instead of appending duplicate entries.
+	m_pUi->menuSelect->clear();
+	delete m_pDevicesGroup;
+	m_pDevicesGroup = new QActionGroup(this);
+	m_pDevicesGroup->setExclusive(true);
+
 	Devices *devices = Configuration::getInstance().getDevices();
-	QActionGroup *devicesGroup = new QActionGroup(this);
-	devicesGroup->setExclusive(true);
 	for (Devices::iterator it = devices->begin(); it != devices->end(); ++it) {
 		std::shared_ptr<Device> d = it->second;
 		QAction *a = m_pUi->menuSelect->addAction(
 			QString::fromStdString(d->getDeviceName()));
 		a->setCheckable(true);
-		devicesGroup->addAction(a);
+		m_pDevicesGroup->addAction(a);
 		connect(a, &QAction::triggered, this,
 				[this, d](bool) { openDeviceGUI(d.get()); });
 		if (it->first == defaultDeviceSN)
@@ -595,8 +599,8 @@ void MioMain::signalAction(int fd) {
 #endif
 
 void MioMain::openAboutDialog() {
-	AboutDialog *aboutDialog = new AboutDialog(this);
-	aboutDialog->exec();
+	AboutDialog aboutDialog(this);
+	aboutDialog.exec();
 }
 
 void MioMain::connectSignals() {
@@ -614,13 +618,8 @@ void MioMain::openUsbHostDialog() {
 								 tr("No device is open."));
 		return;
 	}
-	auto *widget = new UsbHostWidget(m_pCurrentDevice, this);
-	widget->setWindowModality(Qt::WindowModal);
-	widget->setAttribute(Qt::WA_DeleteOnClose, true);
-	QEventLoop loop;
-	connect(widget, &QWidget::destroyed, &loop, &QEventLoop::quit);
-	widget->show();
-	loop.exec();
+	UsbHostWidget dialog(m_pCurrentDevice, this);
+	dialog.exec();
 }
 
 void switchTranslator(QTranslator &translator, const QString &filename) {

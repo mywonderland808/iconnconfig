@@ -28,7 +28,7 @@ private:
 	void readSettings();
 
 protected:
-	void closeEvent(QCloseEvent *event);
+	void done(int r) override;
 
 private slots:
 	void startDeviceDetection();

@@ -11,7 +11,7 @@ PortInfoWidget::PortInfoWidget(std::shared_ptr<RetSetMidiPortInfo> portInfo,
     : QWidget(parent), ui(new Ui::PortInfoWidget), m_pMidiPortInfo(portInfo) {
 	ui->setupUi(this);
 	m_pRegExValidator =
-		new QRegularExpressionValidator(QRegularExpression("[0-9a-zA-Z -_]+"));
+		new QRegularExpressionValidator(QRegularExpression("[0-9a-zA-Z _-]+"));
 	this->ui->m_pLblPortId->setNum(
 	    static_cast<int>(m_pMidiPortInfo->getPortId()));
 	ui->m_pLblPortIcon->setPixmap(

@@ -16,6 +16,9 @@ class AboutDialog : public QDialog {
 	explicit AboutDialog(QWidget *parent = 0);
 	~AboutDialog();
 
+  protected:
+	void done(int r) override;
+
   private:
 	void setupTable();
 	QLabel *getLabel(const char *text, const bool header = false);

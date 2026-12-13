@@ -28,7 +28,7 @@ public:
 
 	// getter
 	ProtocolErrorCode getErrorCode() { return m_ErrorCode; }
-	std::string getErrorMessage() {
+	std::string getErrorMessage() const {
 		std::stringstream e;
 		e << "Protocol error. Reason: ";
 		switch (m_ErrorCode) {

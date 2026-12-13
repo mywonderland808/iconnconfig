@@ -325,9 +325,9 @@ void AudioMixerOutputChannelWidget::queryOutputValues() {
 			std::dynamic_pointer_cast<RetSetMixerOutputControlValue>(
 				getMixerOutputControlValue->querySmart());
 		this->m_pRetSetMixerOutputControlValue->setDebug(false);
-	} catch (ProtocolException protocolException) {
+	} catch (const ProtocolException &protocolException) {
 		std::cerr << protocolException.getErrorMessage() << std::endl;
-	} catch (std::out_of_range oor) {
+	} catch (const std::out_of_range &oor) {
 		std::cerr << oor.what() << std::endl;
 	}
 }

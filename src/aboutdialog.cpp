@@ -8,12 +8,26 @@
 #include <QImage>
 #include <QLabel>
 #include <QPicture>
+#include <QSettings>
 
 AboutDialog::AboutDialog(QWidget *parent)
 	: QDialog(parent), m_pUi(new Ui::AboutDialog) {
 	m_pUi->setupUi(this);
+	QSettings settings;
+	settings.beginGroup("AboutWindow");
+	if (settings.contains("geometry"))
+		restoreGeometry(settings.value("geometry").toByteArray());
+	settings.endGroup();
 	setupScrollArea();
 	setupTable();
+}
+
+void AboutDialog::done(int r) {
+	QSettings settings;
+	settings.beginGroup("AboutWindow");
+	settings.setValue("geometry", saveGeometry());
+	settings.endGroup();
+	QDialog::done(r);
 }
 
 AboutDialog::~AboutDialog() { delete m_pUi; }

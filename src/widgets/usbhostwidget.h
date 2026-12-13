@@ -2,18 +2,21 @@
 #define USBHOSTWIDGET_H
 
 #include "../device.h"
-#include <QWidget>
+#include <QDialog>
 
 class QComboBox;
 class QLabel;
 class QPushButton;
 class QTableWidget;
 
-class UsbHostWidget : public QWidget {
+class UsbHostWidget : public QDialog {
 	Q_OBJECT
 
   public:
 	explicit UsbHostWidget(Device *device, QWidget *parent = nullptr);
+
+  protected:
+	void done(int r) override;
 
   private slots:
 	void refresh();

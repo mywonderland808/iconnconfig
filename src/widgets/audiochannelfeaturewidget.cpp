@@ -134,9 +134,9 @@ void AudioChannelFeatureWidget::queryValues() {
 		m_pRetSetAudioControlDetailValue =
 			std::dynamic_pointer_cast<RetSetAudioControlDetailValue>(
 				getAudioControlDetailValue->querySmart());
-	} catch (ProtocolException protocolException) {
+	} catch (const ProtocolException &protocolException) {
 		std::cerr << protocolException.getErrorMessage() << std::endl;
-	} catch (std::out_of_range oor) {
+	} catch (const std::out_of_range &oor) {
 		std::cerr << oor.what() << std::endl;
 	}
 }
@@ -266,7 +266,7 @@ void AudioChannelFeatureWidget::initControls() {
 void AudioChannelFeatureWidget::audioChannelValueChanged() {
 	try {
 		m_pRetSetAudioControlDetailValue->execute();
-	} catch (CommunicationException e) {
+	} catch (const CommunicationException &e) {
 		std::cerr << e.getErrorMessage() << std::endl;
 	}
 	m_pRetSetAudioControlDetailValue->reset();

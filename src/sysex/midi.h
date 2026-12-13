@@ -25,7 +25,11 @@
 #define SYSEX_START 0xf0
 #define SYSEX_END 0xf7
 #define WAIT_TIME 10
-#define WAIT_LOOPS 50
+// General retry count (device detection, connect, validation).
+#define WAIT_LOOPS 20
+// SysEx replies on the mio10 can be slow; allow longer specifically for
+// retrieveSysex() without slowing down the 324-combination device scan.
+#define QUERY_WAIT_LOOPS 50
 #define MIDI_CHANNELS 16
 
 #define BYTE_VECTOR std::vector<unsigned char>

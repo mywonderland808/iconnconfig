@@ -47,7 +47,6 @@ void DeviceDetection::startDeviceDetection() {
 }
 
 void DeviceDetection::on_buttonBox_accepted() {
-	writeSettings();
 	emit openDefaultDevice();
 }
 
@@ -56,22 +55,21 @@ void DeviceDetection::setProgressBar(int value) {
 }
 
 void DeviceDetection::writeSettings() {
-	QSettings *settings = Configuration::getInstance().getSettings();
-	settings->beginGroup("DeviceDetectionWindow");
-	settings->setValue("size", size());
-	settings->setValue("pos", pos());
-	settings->endGroup();
+	QSettings settings;
+	settings.beginGroup("DeviceDetectionWindow");
+	settings.setValue("geometry", saveGeometry());
+	settings.endGroup();
 }
 
 void DeviceDetection::readSettings() {
-	QSettings *settings = Configuration::getInstance().getSettings();
-	settings->beginGroup("DeviceDetectionWindow");
-	resize(settings->value("size", QSize(400, 400)).toSize());
-	move(settings->value("pos", QPoint(200, 200)).toPoint());
-	settings->endGroup();
+	QSettings settings;
+	settings.beginGroup("DeviceDetectionWindow");
+	if (settings.contains("geometry"))
+		restoreGeometry(settings.value("geometry").toByteArray());
+	settings.endGroup();
 }
 
-void DeviceDetection::closeEvent(QCloseEvent *event) {
+void DeviceDetection::done(int r) {
 	writeSettings();
-	event->accept();
+	QDialog::done(r);
 }

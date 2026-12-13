@@ -75,6 +75,8 @@ Device::~Device() {
 	delete m_pFullHeader;
 	delete m_pSerialNumber;
 	delete m_pProductId;
+	delete m_pLastSendMessage;
+	delete m_pLastRetrieveMessage;
 	delete midiin;
 	delete midiout;
 	delete m_pDeviceHeader;
@@ -180,7 +182,7 @@ void Device::connect() {
 		SLEEP(WAIT_TIME);
 		try {
 			deviceOpen = setupMidi();
-		} catch (RtMidiError e) {
+		} catch (const RtMidiError &e) {
 			throw new CommunicationException(e);
 		}
 	}
@@ -189,7 +191,7 @@ void Device::connect() {
 BYTE_VECTOR *Device::retrieveSysex() {
 	BYTE_VECTOR *data = new BYTE_VECTOR();
 	int i = 0;
-	for (i = 0; i < WAIT_LOOPS && data->size() == 0; ++i) {
+	for (i = 0; i < QUERY_WAIT_LOOPS && data->size() == 0; ++i) {
 		SLEEP(WAIT_TIME);
 		int y = 0;
 		midiin->getMessage(data);
@@ -608,7 +610,7 @@ AudioDirectionChannels
 Device::getAudioDirectionChannels(AudioPortId audioPortId) {
 	try {
 		return getAudioChannelStructure()->at(audioPortId);
-	} catch (std::out_of_range) {
+	} catch (const std::out_of_range &) {
 		return AudioDirectionChannels();
 	}
 }
@@ -673,11 +675,13 @@ std::vector<unsigned char> *Device::getLastRetrieveMessage() const {
 }
 
 void Device::setLastSendMessage(std::vector<unsigned char> *value) {
-	m_pLastSendMessage = value;
+	delete m_pLastSendMessage;
+	m_pLastSendMessage = value ? new BYTE_VECTOR(*value) : nullptr;
 }
 
 void Device::setLastRetrieveMessage(std::vector<unsigned char> *value) {
-	m_pLastRetrieveMessage = value;
+	delete m_pLastRetrieveMessage;
+	m_pLastRetrieveMessage = value ? new BYTE_VECTOR(*value) : nullptr;
 }
 
 bool Device::getDebug() const { return debug; }

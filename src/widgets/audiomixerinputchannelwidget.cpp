@@ -304,9 +304,9 @@ void AudioMixerInputChannelWidget::queryInputValues() {
 		m_pRetSetMixerInputControlValue =
 			std::dynamic_pointer_cast<RetSetMixerInputControlValue>(
 				getMixerInputControlValue->querySmart());
-	} catch (ProtocolException protocolException) {
+	} catch (const ProtocolException &protocolException) {
 		std::cerr << protocolException.getErrorMessage() << std::endl;
-	} catch (std::out_of_range oor) {
+	} catch (const std::out_of_range &oor) {
 		std::cerr << oor.what() << std::endl;
 	}
 }
