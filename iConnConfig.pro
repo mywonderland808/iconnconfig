@@ -24,21 +24,16 @@ debug_screenshots {
     HEADERS += src/debug/screenshottools.h
 }
 
-# option for building a debian package
-build_deb {
-    DESTDIR = build
-    INSTALLS += target
-    INSTALLS.CONFIG += executable
-    target.path += $$PREFIX/bin
-    desktop.files += resources/iconnconfig.desktop
-    desktop.path += $$PREFIX/share/applications
-    INSTALLS += desktop
-    icons.files += resources/iconnconfig.png
-    icons.files += resources/iconnconfig.xpm
-    icons.path += $$PREFIX/share/icons
-    INSTALLS += icons
-    message(creating makefile for deb-package - target_path: $$target.path )
+# Install rules (qmake6 iConnConfig.pro PREFIX=/usr && make install)
+isEmpty(PREFIX) {
+    PREFIX = /usr/local
 }
+target.path = $$PREFIX/bin
+desktop.files = resources/iconnconfig.desktop
+desktop.path = $$PREFIX/share/applications
+icons.files = resources/iconnconfig.png resources/iconnconfig.xpm
+icons.path = $$PREFIX/share/icons
+INSTALLS += target desktop icons
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked as deprecated (the exact warnings

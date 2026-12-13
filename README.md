@@ -24,6 +24,18 @@ make -j$(nproc)
 `PKControls` must live in a sibling directory (`../PKControls`) because the
 qmake project includes `*.pri` files from there.
 
+### Installing
+
+```bash
+qmake6 iConnConfig.pro PREFIX=/usr
+make
+sudo make install        # binary, .desktop file and icons
+```
+
+An Arch Linux `PKGBUILD` is included (`makepkg -si`). AppImage and Flatpak
+packages are intentionally not provided yet: both complicate access to the
+ALSA sequencer and USB host ports that this tool needs.
+
 ## Live monitoring
 
 A **Live Monitor** dock shows per-port MIDI activity (green = input,
