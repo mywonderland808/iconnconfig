@@ -107,6 +107,7 @@ void SysExLog::append(bool sent,
 	if (m_entries.size() >= kMaxEntries)
 		m_entries.remove(0, m_entries.size() - kMaxEntries + 1);
 	m_entries.append(entry);
+	++m_generation;
 }
 
 QVector<SysExLog::Entry> SysExLog::entries() const {
@@ -114,7 +115,14 @@ QVector<SysExLog::Entry> SysExLog::entries() const {
 	return m_entries;
 }
 
+quint64 SysExLog::generation() const
+{
+	QMutexLocker locker(&m_mutex);
+	return m_generation;
+}
+
 void SysExLog::clear() {
 	QMutexLocker locker(&m_mutex);
 	m_entries.clear();
+	++m_generation;
 }

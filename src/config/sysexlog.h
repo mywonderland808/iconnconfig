@@ -6,6 +6,7 @@
 #include <QMutex>
 #include <QString>
 #include <QVector>
+#include <QtGlobal>
 
 #include <cstddef>
 #include <vector>
@@ -27,12 +28,14 @@ class SysExLog {
 
 	void append(bool sent, const std::vector<unsigned char> &message);
 	QVector<Entry> entries() const;
+	quint64 generation() const;
 	void clear();
 
   private:
 	SysExLog() = default;
 	mutable QMutex m_mutex;
 	QVector<Entry> m_entries;
+	quint64 m_generation = 0;
 	static constexpr int kMaxEntries = 400;
 };
 

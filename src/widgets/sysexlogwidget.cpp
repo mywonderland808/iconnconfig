@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QVBoxLayout>
@@ -62,6 +63,7 @@ SysExLogWidget::SysExLogWidget(QWidget *parent) : QWidget(parent) {
 void SysExLogWidget::refresh() {
 	if (m_paused)
 		return;
+	const quint64 generation = SysExLog::instance().generation();
 	const QVector<SysExLog::Entry> entries = SysExLog::instance().entries();
 	const QString filter = m_pFilter->text().trimmed();
 	auto isPoll = [](const SysExLog::Entry &entry) {
@@ -79,10 +81,16 @@ void SysExLogWidget::refresh() {
 		if (filter.isEmpty() || search.contains(filter, Qt::CaseInsensitive))
 			++visible;
 	}
-	if (m_lastCount == visible && m_lastFilter == filter)
+	if (m_lastGeneration == generation && m_lastFilter == filter)
 		return;
-	m_lastCount = visible;
+	m_lastGeneration = generation;
 	m_lastFilter = filter;
+
+	// Follow the newest entries unless the user scrolled away from the
+	// bottom to read history.
+	QScrollBar *bar = m_pTable->verticalScrollBar();
+	const int previousValue = bar->value();
+	const bool wasAtBottom = previousValue >= bar->maximum() - 2;
 
 	int rows = 0;
 	for (const SysExLog::Entry &entry : entries) {
@@ -118,12 +126,14 @@ void SysExLogWidget::refresh() {
 		++rows;
 	}
 	m_pTable->setRowCount(rows);
-	m_pTable->scrollToTop();
+	if (wasAtBottom)
+		m_pTable->scrollToBottom();
+	else
+		bar->setValue(qMin(previousValue, bar->maximum()));
 }
 
 void SysExLogWidget::clearLog() {
 	SysExLog::instance().clear();
-	m_lastCount = -1;
 	m_paused = false;
 	refresh();
 }
