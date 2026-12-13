@@ -84,10 +84,10 @@ void PortFilterWidget::createWidgets() {
 		new PortFilterSettingsWidget(pk::PortDirection::INPUT, this);
 	m_pOutputFilterWidget =
 		new PortFilterSettingsWidget(pk::PortDirection::OUTPUT, this);
-	m_pFilterDirectionTabWidget->addTab(m_pInputFilterWidget,
-										tr("Input Filter"));
-	m_pFilterDirectionTabWidget->addTab(m_pOutputFilterWidget,
-										tr("Output Filter"));
+	m_pFilterDirectionTabWidget->addTab(m_pInputFilterWidget, tr("Input"));
+	m_pFilterDirectionTabWidget->addTab(m_pOutputFilterWidget, tr("Output"));
+	m_pFilterDirectionTabWidget->setTabToolTip(0, tr("Input filtering"));
+	m_pFilterDirectionTabWidget->setTabToolTip(1, tr("Output filtering"));
 	gridLayout->addWidget(m_pFilterDirectionTabWidget);
 }
 

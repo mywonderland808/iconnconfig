@@ -18,6 +18,9 @@ class PortRemapWidget : public QWidget {
 	explicit PortRemapWidget(Device *device, int portNumber,
 							 QWidget *parent = nullptr);
 	virtual ~PortRemapWidget();
+
+	QTabWidget *directionTabs() const { return m_pRemapDirectionTabWidget; }
+
   signals:
 
   public slots:

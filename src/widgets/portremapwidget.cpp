@@ -80,9 +80,10 @@ void PortRemapWidget::createWidgets() {
 		new PortRemapSettingsWidget(pk::PortDirection::INPUT, this);
 	m_pOutputRemapWidget =
 		new PortRemapSettingsWidget(pk::PortDirection::OUTPUT, this);
-	m_pRemapDirectionTabWidget->addTab(m_pInputRemapWidget, tr("Input Remap"));
-	m_pRemapDirectionTabWidget->addTab(m_pOutputRemapWidget,
-									   tr("Output Remap"));
+	m_pRemapDirectionTabWidget->addTab(m_pInputRemapWidget, tr("Input"));
+	m_pRemapDirectionTabWidget->addTab(m_pOutputRemapWidget, tr("Output"));
+	m_pRemapDirectionTabWidget->setTabToolTip(0, tr("Input remapping"));
+	m_pRemapDirectionTabWidget->setTabToolTip(1, tr("Output remapping"));
 	gridLayout->addWidget(m_pRemapDirectionTabWidget);
 }
 

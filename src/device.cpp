@@ -163,6 +163,8 @@ bool Device::setupMidi() {
 }
 
 void Device::sentSysex(BYTE_VECTOR *data) {
+	if (!midiout || !data)
+		return;
 	setLastSendMessage(data);
 	SysExLog::instance().append(true, *data);
 	midiout->sendMessage(data);
@@ -198,6 +200,8 @@ void Device::connect() {
 
 BYTE_VECTOR *Device::retrieveSysex() {
 	BYTE_VECTOR *data = new BYTE_VECTOR();
+	if (!midiin)
+		return data;
 	int i = 0;
 	for (i = 0; i < QUERY_WAIT_LOOPS && data->size() == 0; ++i) {
 		SLEEP(WAIT_TIME);

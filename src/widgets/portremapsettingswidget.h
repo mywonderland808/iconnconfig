@@ -34,6 +34,7 @@ class PortRemapSettingsWidget : public QWidget {
 	void changeEvent(QEvent *event) override;
 
  private: // Methods
+	void applyColumnLayout();
 	QTableWidgetItem *getCheckStateItem(bool checked);
 	void createConnections();
 

@@ -6,6 +6,7 @@
 #include "multiinfowidget.h"
 
 #include <QDockWidget>
+#include <QTabWidget>
 
 class PortsWidget : public MultiInfoWidget {
 	Q_OBJECT
@@ -18,10 +19,17 @@ class PortsWidget : public MultiInfoWidget {
   protected:
 	QWidget *createWidget(MultiInfoListEntry *entry);
 
+  private slots:
+	void applyRememberedTab();
+
   private:
 	void getMidiPortSections(Device *m_pDevice);
 	void getMidiPorts(
 		std::vector<std::shared_ptr<RetSetMidiPortInfo>> *midiPortInfos);
+
+	int m_lastTabIndex = 0;
+	int m_filterDirectionIndex = 0;
+	int m_remapDirectionIndex = 0;
 };
 
 #endif // PORTSWIDGET_H

@@ -13,7 +13,7 @@
 QString ThemeManager::tableStyle() {
 	const QPalette p = QGuiApplication::palette();
 	return QStringLiteral(
-			   "QTableView { gridline-color: %1; padding: 0; font-size: 9pt; }"
+			   "QTableView { gridline-color: %1; padding: 0; font-size: 10pt; }"
 			   "QTableView::indicator { width: 14px; height: 14px; "
 			   "border-radius: 3px; border: 1px solid %2; }"
 			   "QTableView::indicator:enabled { background-color: %3; }"

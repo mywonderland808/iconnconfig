@@ -24,6 +24,8 @@ PortRemapSettingsWidget::PortRemapSettingsWidget(pk::PortDirection direction,
 		->setSectionResizeMode(QHeaderView::Stretch);
 	ui->m_pTblMidiChannelMessageRemap->setSizePolicy(
 		QSizePolicy::Expanding, QSizePolicy::Expanding);
+	ui->m_pTblMidiChannelMessageRemap->setMinimumHeight(230);
+	ui->m_pTblMidiChannelMessageRemap->setRowHeight(6, 26);
 	ui->gridLayout_3->setRowStretch(0, 1);
 	ui->m_pTblMidiControllerRemap->horizontalHeader()
 		->setStretchLastSection(true);
@@ -35,21 +37,37 @@ PortRemapSettingsWidget::PortRemapSettingsWidget(pk::PortDirection direction,
 		new MidiChannelComboDelegate();
 	ui->m_pTblMidiControllerRemap->setItemDelegateForColumn(0, comboDelegate);
 	ui->m_pTblMidiControllerRemap->setItemDelegateForColumn(1, comboDelegate);
-	ui->m_pTblMidiControllerRemap->horizontalHeader()->setSectionResizeMode(
-		QHeaderView::ResizeToContents);
+	applyColumnLayout();
 	ui->m_pTblMidiControllerRemap->verticalHeader()->setSectionResizeMode(
 		QHeaderView::ResizeToContents);
 	ui->m_pTblMidiControllerRemap->setStyleSheet(style);
 	ui->m_pTblMidiControllerRemap->setFocusPolicy(Qt::NoFocus);
 	ui->m_pTblMidiChannelMessageRemap->setItemDelegateForRow(
 		6, midiChannelDelegate);
-	ui->m_pTblMidiChannelMessageRemap->horizontalHeader()->setSectionResizeMode(
-		QHeaderView::ResizeToContents);
 	ui->m_pTblMidiChannelMessageRemap->verticalHeader()->setSectionResizeMode(
 		QHeaderView::ResizeToContents);
 	ui->m_pTblMidiChannelMessageRemap->setStyleSheet(style);
 	ui->m_pTblMidiChannelMessageRemap->setFocusPolicy(Qt::NoFocus);
 	createConnections();
+}
+
+void PortRemapSettingsWidget::applyColumnLayout() {
+	auto *controllerHeader =
+		ui->m_pTblMidiControllerRemap->horizontalHeader();
+	controllerHeader->setStretchLastSection(false);
+	controllerHeader->setSectionResizeMode(0, QHeaderView::Interactive);
+	controllerHeader->setSectionResizeMode(1, QHeaderView::Interactive);
+	controllerHeader->setSectionResizeMode(2, QHeaderView::Interactive);
+	ui->m_pTblMidiControllerRemap->setColumnWidth(0, 180);
+	ui->m_pTblMidiControllerRemap->setColumnWidth(1, 180);
+	ui->m_pTblMidiControllerRemap->setColumnWidth(2, 40);
+	// Columns 3..18 are MIDI channels 1..16.
+	for (int c = 3; c < 19; ++c)
+		controllerHeader->setSectionResizeMode(c, QHeaderView::Stretch);
+	ui->m_pTblMidiChannelMessageRemap->horizontalHeader()
+		->setSectionResizeMode(QHeaderView::Stretch);
+	for (int r = 0; r < 7; ++r)
+		ui->m_pTblMidiChannelMessageRemap->setRowHeight(r, 24);
 }
 
 void PortRemapSettingsWidget::changeEvent(QEvent *event) {
@@ -72,6 +90,7 @@ void PortRemapSettingsWidget::setMidiControllerRemap(
 	MidiControllerRemapTM *midiControllerRemapTM =
 		new MidiControllerRemapTM(midiControllerRemap);
 	ui->m_pTblMidiControllerRemap->setModel(midiControllerRemapTM);
+	applyColumnLayout();
 	int numberOfMidiContollers = static_cast<int>(sizeof(*midiControllerRemap));
 	for (int i = 0; i < numberOfMidiContollers; i++) {
 		QModelIndex modelIndex =
@@ -90,6 +109,7 @@ void PortRemapSettingsWidget::setMidiChannelMessagesRemap(
 	MidiChannelMessagesRemapTM *midiChannelMessagesRemapTM =
 		new MidiChannelMessagesRemapTM(midiChannelMessagesRemap);
 	ui->m_pTblMidiChannelMessageRemap->setModel(midiChannelMessagesRemapTM);
+	applyColumnLayout(); // setModel() resets header sections and row heights
 	for (int i = 0; i < midiChannelMessagesRemapTM->columnCount(
 							midiChannelMessagesRemapTM->index(0, 0));
 		 i++) {

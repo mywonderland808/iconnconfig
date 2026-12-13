@@ -298,6 +298,10 @@ void MioMain::storeToDevice() {
 }
 
 void MioMain::reinitDevice() {
+	// The nested event loop of the progress dialog would let the monitor
+	// timer query a device whose MIDI ports are being closed/reopened.
+	if (m_pMonitorTimer)
+		m_pMonitorTimer->stop();
 	QProgressDialog progress(
 		tr("Waiting 10 seconds for device to be responsive again"),
 		tr("Exit application"), 0, 10, this);
@@ -315,6 +319,8 @@ void MioMain::reinitDevice() {
 	progress.setValue(10);
 	openDeviceGUI(m_pCurrentDevice);
 	bool valid = m_pCurrentDevice->isDeviceValid();
+	if (m_pMonitorTimer)
+		m_pMonitorTimer->start();
 	if (!valid)
 		exit(-1);
 }

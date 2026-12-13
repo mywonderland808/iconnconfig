@@ -21,6 +21,8 @@ class MidiActivityWidget : public QWidget {
 	QWidget *m_pLedGrid;
 	QHash<int, QLabel *> m_portLeds;
 	QHash<int, QLabel *> m_groupLeds;
+	QHash<int, QString> m_portColors;
+	QHash<int, QString> m_groupColors;
 	QHash<int, QVector<int>> m_groupPorts;
 };
 

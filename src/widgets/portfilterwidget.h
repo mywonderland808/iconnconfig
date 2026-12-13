@@ -18,6 +18,9 @@ class PortFilterWidget : public QWidget {
 	explicit PortFilterWidget(Device *device, int portNumber,
 							  QWidget *parent = nullptr);
 	virtual ~PortFilterWidget();
+
+	QTabWidget *directionTabs() const { return m_pFilterDirectionTabWidget; }
+
   signals:
 
   public slots:

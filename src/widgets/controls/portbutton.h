@@ -14,14 +14,9 @@ class PortButton : public QToolButton {
 	long getValue() const;
 	void setValue(long m_iValue);
 
-  protected:
-	void paintEvent(QPaintEvent *event);
-
   private:
 	long m_iValue = 0;
-	QString m_sIconText = nullptr;
-	MidiPortType m_MidiPortType;
-	QIcon m_Icon;
+	QString m_sIconText;
 };
 
 #endif // PORTBUTTON_H

@@ -21,6 +21,8 @@ class SysExLogWidget : public QWidget {
 	QLineEdit *m_pFilter;
 	QTableWidget *m_pTable;
 	bool m_paused = false;
+	int m_lastCount = -1;
+	QString m_lastFilter;
 };
 
 #endif // SYSEXLOGWIDGET_H

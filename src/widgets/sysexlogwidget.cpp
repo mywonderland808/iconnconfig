@@ -64,8 +64,34 @@ void SysExLogWidget::refresh() {
 		return;
 	const QVector<SysExLog::Entry> entries = SysExLog::instance().entries();
 	const QString filter = m_pFilter->text().trimmed();
+	auto isPoll = [](const SysExLog::Entry &entry) {
+		return entry.command.contains(QStringLiteral("MidiMonitor")) ||
+			   entry.command.contains(QStringLiteral("GetDevice")) ||
+			   entry.command.contains(QStringLiteral("RetDevice")) ||
+			   entry.command.contains(QStringLiteral("UsbHostDevice"));
+	};
+	int visible = 0;
+	for (const SysExLog::Entry &entry : entries) {
+		if (isPoll(entry))
+			continue;
+		QString search = entry.command + entry.summary + entry.transaction +
+						 QString::fromLatin1(entry.data.toHex());
+		if (filter.isEmpty() || search.contains(filter, Qt::CaseInsensitive))
+			++visible;
+	}
+	if (m_lastCount == visible && m_lastFilter == filter)
+		return;
+	m_lastCount = visible;
+	m_lastFilter = filter;
+
 	int rows = 0;
 	for (const SysExLog::Entry &entry : entries) {
+		// Periodic status polls would bury user actions in noise.
+		if (entry.command.contains(QStringLiteral("MidiMonitor")) ||
+			entry.command.contains(QStringLiteral("GetDevice")) ||
+			entry.command.contains(QStringLiteral("RetDevice")) ||
+			entry.command.contains(QStringLiteral("UsbHostDevice")))
+			continue;
 		QString search = entry.command + entry.summary + entry.transaction +
 						 QString::fromLatin1(entry.data.toHex());
 		if (!filter.isEmpty() &&
@@ -97,6 +123,8 @@ void SysExLogWidget::refresh() {
 
 void SysExLogWidget::clearLog() {
 	SysExLog::instance().clear();
+	m_lastCount = -1;
+	m_paused = false;
 	refresh();
 }
 

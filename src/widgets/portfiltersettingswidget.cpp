@@ -33,6 +33,7 @@ PortFilterSettingsWidget::PortFilterSettingsWidget(pk::PortDirection direction,
 		->setSectionResizeMode(QHeaderView::Stretch);
 	ui->m_pTblMidiChannelMessageFilter->setSizePolicy(
 		QSizePolicy::Expanding, QSizePolicy::Expanding);
+	ui->m_pTblMidiChannelMessageFilter->setMinimumHeight(230);
 	ui->gridLayout_3->setRowStretch(0, 1);
 	ui->m_pTblMidiControllerFilter->horizontalHeader()
 		->setStretchLastSection(true);
@@ -42,19 +43,39 @@ PortFilterSettingsWidget::PortFilterSettingsWidget(pk::PortDirection direction,
 	MidiControllerComboDelegate *comboDelegate =
 		new MidiControllerComboDelegate();
 	ui->m_pTblMidiControllerFilter->setItemDelegateForColumn(0, comboDelegate);
-	ui->m_pTblMidiControllerFilter->horizontalHeader()->setSectionResizeMode(
-		QHeaderView::ResizeToContents);
+	applyColumnLayout();
+	for (int c = 2; c < 18; ++c)
+		ui->m_pTblMidiControllerFilter->horizontalHeader()
+			->setSectionResizeMode(c, QHeaderView::Stretch);
 	ui->m_pTblMidiControllerFilter->verticalHeader()->setSectionResizeMode(
 		QHeaderView::ResizeToContents);
 	ui->m_pTblMidiControllerFilter->setStyleSheet(style);
 	ui->m_pTblMidiControllerFilter->setFocusPolicy(Qt::NoFocus);
-	ui->m_pTblMidiChannelMessageFilter->horizontalHeader()
-		->setSectionResizeMode(QHeaderView::ResizeToContents);
+	// Keep all 16 channel columns evenly spaced across the pane.
 	ui->m_pTblMidiChannelMessageFilter->verticalHeader()->setSectionResizeMode(
 		QHeaderView::ResizeToContents);
 	ui->m_pTblMidiChannelMessageFilter->setStyleSheet(style);
 	ui->m_pTblMidiChannelMessageFilter->setFocusPolicy(Qt::NoFocus);
 	createConnections();
+}
+
+void PortFilterSettingsWidget::applyColumnLayout() {
+	auto *controllerHeader =
+		ui->m_pTblMidiControllerFilter->horizontalHeader();
+	controllerHeader->setStretchLastSection(false);
+	controllerHeader->setSectionResizeMode(0, QHeaderView::Interactive);
+	controllerHeader->setSectionResizeMode(1, QHeaderView::Interactive);
+	controllerHeader->setSectionResizeMode(2, QHeaderView::Interactive);
+	ui->m_pTblMidiControllerFilter->setColumnWidth(0, 180);
+	ui->m_pTblMidiControllerFilter->setColumnWidth(1, 180);
+	ui->m_pTblMidiControllerFilter->setColumnWidth(2, 40);
+	// Columns 3..18 are MIDI channels 1..16.
+	for (int c = 3; c < 19; ++c)
+		controllerHeader->setSectionResizeMode(c, QHeaderView::Stretch);
+	ui->m_pTblMidiChannelMessageFilter->horizontalHeader()
+		->setSectionResizeMode(QHeaderView::Stretch);
+	for (int r = 0; r < 7; ++r)
+		ui->m_pTblMidiChannelMessageFilter->setRowHeight(r, 24);
 }
 
 void PortFilterSettingsWidget::changeEvent(QEvent *event) {
@@ -115,6 +136,7 @@ void PortFilterSettingsWidget::setMidiChannelMessagesFilter(
 	MidiChannelMessagesFilterTM *midiChannelMessagesFilterTM =
 		new MidiChannelMessagesFilterTM(midiChannelMessagesFilter);
 	ui->m_pTblMidiChannelMessageFilter->setModel(midiChannelMessagesFilterTM);
+	applyColumnLayout(); // setModel() resets header sections and row heights
 	connect(midiChannelMessagesFilterTM,
 			&MidiChannelMessagesFilterTM::modelDataChanged, this,
 			[=]() { emit filterDataChanged(portFilterDirection); });

@@ -101,6 +101,14 @@ void MidiActivityWidget::refresh() {
 	if (!m_pDevice || !m_pDevice->getCommands() ||
 		!m_pDevice->getCommands()->isCommandSupported(GET_MIDI_MONITOR))
 		return;
+	auto applyColor = [](QLabel *led, QHash<int, QString> &cache, int key,
+						 const QString &color) {
+		if (!led || cache.value(key) == color)
+			return;
+		cache.insert(key, color);
+		led->setStyleSheet(ledStyle(color));
+	};
+
 	GetMidiMonitor query(m_pDevice);
 	query.setDebug(false);
 	try {
@@ -118,7 +126,7 @@ void MidiActivityWidget::refresh() {
 									  : QGuiApplication::palette()
 											.color(QPalette::Button)
 											.name();
-			it.value()->setStyleSheet(ledStyle(color));
+			applyColor(it.value(), m_portColors, it.key(), color);
 		}
 		for (auto group = m_groupPorts.constBegin();
 			 group != m_groupPorts.constEnd(); ++group) {
@@ -134,9 +142,8 @@ void MidiActivityWidget::refresh() {
 										 : QGuiApplication::palette()
 											   .color(QPalette::Button)
 											   .name();
-			QLabel *summary = m_groupLeds.value(group.key(), nullptr);
-			if (summary)
-				summary->setStyleSheet(ledStyle(color));
+			applyColor(m_groupLeds.value(group.key(), nullptr), m_groupColors,
+					   group.key(), color);
 		}
 	} catch (...) {
 		// Device busy — keep the previous state.
