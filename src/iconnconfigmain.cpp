@@ -21,6 +21,7 @@
 #include "widgets/portswidget.h"
 #include "widgets/usbhostwidget.h"
 
+#include <functional> // for std::function
 #include <cerrno>   // for errno
 #include <csignal>  // for sigaction()
 #include <cstring>  // for strerror()
@@ -34,6 +35,7 @@
 #include <QFileDialog>
 #include <QGuiApplication>
 #include <QJsonDocument>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>
@@ -58,13 +60,17 @@ MioMain::MioMain(QCommandLineParser *parser, QWidget *parent)
 
 	m_pLinkLed = new QLabel(this);
 	m_pUsbLed = new QLabel(this);
+	m_pLinkLed->setText(QStringLiteral("● Device"));
+	m_pUsbLed->setText(QStringLiteral("● USB"));
 	for (QLabel *led : {m_pLinkLed, m_pUsbLed}) {
-		led->setText(QStringLiteral("●"));
 		led->setStyleSheet(
-			QStringLiteral("QLabel { color: #777; font-size: 16px; }"));
+			QStringLiteral("QLabel { color: #777; font-size: 11px; "
+						   "padding-left: 4px; padding-right: 8px; }"));
 		led->setToolTip(tr("Unknown"));
 		m_pUi->statusBar->addPermanentWidget(led);
 	}
+	m_pLinkLed->setStatusTip(tr("Device connection status"));
+	m_pUsbLed->setStatusTip(tr("USB MIDI device status"));
 
 	m_pMonitorTimer = new QTimer(this);
 	m_pMonitorTimer->setInterval(500);
@@ -140,6 +146,7 @@ void MioMain::addDevicesToSelectionMenu(unsigned long defaultDeviceSN) {
 		QAction *a = m_pUi->menuSelect->addAction(
 			QString::fromStdString(d->getDeviceName()));
 		a->setCheckable(true);
+		a->setStatusTip(tr("Switch to this device"));
 		m_pDevicesGroup->addAction(a);
 		connect(a, &QAction::triggered, this,
 				[this, d](bool) { openDeviceGUI(d.get()); });
@@ -201,6 +208,7 @@ void MioMain::addDeviceToolButtons() {
 			btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
 			btn->setText("Save");
 			btn->setToolTip(tr("Save current settings to device"));
+			btn->setStatusTip(btn->toolTip());
 			m_pToolBar->addWidget(btn);
 			btn->setIcon(QIcon(":/pixmaps/saveto"));
 			connect(btn, SIGNAL(pressed()), this, SLOT(storeToDevice()));
@@ -210,6 +218,7 @@ void MioMain::addDeviceToolButtons() {
 			btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
 			btn->setText("Restore");
 			btn->setToolTip(tr("Restore settings from device"));
+			btn->setStatusTip(btn->toolTip());
 			m_pToolBar->addWidget(btn);
 			btn->setIcon(QIcon(":/pixmaps/readfrom"));
 			connect(btn, SIGNAL(pressed()), this, SLOT(restoreFromDevice()));
@@ -219,6 +228,7 @@ void MioMain::addDeviceToolButtons() {
 			btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
 			btn->setText("Fact");
 			btn->setToolTip(tr("Reset settings to factory default"));
+			btn->setStatusTip(btn->toolTip());
 			m_pToolBar->addWidget(btn);
 			btn->setIcon(QIcon(":/pixmaps/restore"));
 			connect(btn, SIGNAL(pressed()), this,
@@ -360,15 +370,30 @@ void MioMain::pollLiveMonitor() {
 		return;
 	++m_monitorTicks;
 
-	if (!m_pLiveMonitor) {
-		auto *dock = new QDockWidget(tr("Live Monitor"), this);
-		m_pLiveMonitor = new LiveMonitorWidget(m_pCurrentDevice, dock);
-		dock->setWidget(m_pLiveMonitor);
-		addDockWidget(Qt::BottomDockWidgetArea, dock);
+	if (!m_pActivityDock) {
+		m_pActivityDock = new QDockWidget(tr("MIDI Activity"), this);
+		m_pActivity = new MidiActivityWidget(m_pCurrentDevice,
+											 m_pActivityDock);
+		m_pActivityDock->setWidget(m_pActivity);
+		addDockWidget(Qt::BottomDockWidgetArea, m_pActivityDock);
+		m_pUi->menuPanels->addAction(m_pActivityDock->toggleViewAction());
+
+		m_pLogDock = new QDockWidget(tr("SysEx Log"), this);
+		m_pLogWidget = new SysExLogWidget(m_pLogDock);
+		m_pLogDock->setWidget(m_pLogWidget);
+		addDockWidget(Qt::BottomDockWidgetArea, m_pLogDock);
+		m_pUi->menuPanels->addAction(m_pLogDock->toggleViewAction());
+
+		QSettings settings;
+		settings.beginGroup("Docks");
+		QByteArray state = settings.value("DockWindows").toByteArray();
+		settings.endGroup();
+		if (!state.isEmpty())
+			restoreState(state);
 	}
 
-	m_pLiveMonitor->refreshMonitor();
-	m_pLiveMonitor->refreshLog();
+	m_pActivity->refresh();
+	m_pLogWidget->refresh();
 
 	// Device link: a single GetDevice round-trip, no slow retry loop.
 	if (m_monitorTicks % 20 == 1) {
@@ -381,8 +406,8 @@ void MioMain::pollLiveMonitor() {
 			ok = false;
 		}
 		m_pLinkLed->setStyleSheet(
-			ok ? QStringLiteral("QLabel { color: #40c040; font-size: 16px; }")
-			   : QStringLiteral("QLabel { color: #c04040; font-size: 16px; }"));
+			ok ? QStringLiteral("QLabel { color: #40c040; font-size: 11px; padding-left: 4px; padding-right: 8px; }")
+			   : QStringLiteral("QLabel { color: #c04040; font-size: 11px; padding-left: 4px; padding-right: 8px; }"));
 		m_pLinkLed->setToolTip(ok ? tr("Device is connected and responding")
 								  : tr("Device does not respond"));
 	}
@@ -415,8 +440,8 @@ void MioMain::pollLiveMonitor() {
 		}
 		m_pUsbLed->setStyleSheet(
 			count > 0
-				? QStringLiteral("QLabel { color: #40c040; font-size: 16px; }")
-				: QStringLiteral("QLabel { color: #777; font-size: 16px; }"));
+				? QStringLiteral("QLabel { color: #40c040; font-size: 11px; padding-left: 4px; padding-right: 8px; }")
+				: QStringLiteral("QLabel { color: #777; font-size: 11px; padding-left: 4px; padding-right: 8px; }"));
 		m_pUsbLed->setToolTip(
 			count > 0 ? tr("%1 USB MIDI device(s) connected").arg(count)
 					  : tr("No USB MIDI device connected"));
@@ -742,6 +767,34 @@ void MioMain::openAboutDialog() {
 }
 
 void MioMain::connectSignals() {
+	// Every menu action gets a status-bar description by default.
+	std::function<void(QMenu *)> setMenuTips = [&setMenuTips](QMenu *menu) {
+		for (QAction *action : menu->actions()) {
+			if (QMenu *submenu = action->menu())
+				setMenuTips(submenu);
+			QString text = action->text();
+			text.remove(QLatin1Char('&')).remove(QStringLiteral("..."));
+			if (!text.isEmpty())
+				action->setStatusTip(text);
+		}
+	};
+	for (QAction *menuAction : m_pUi->menuBar->actions()) {
+		if (QMenu *menu = menuAction->menu())
+			setMenuTips(menu);
+	}
+	m_pUi->actionExportConfig->setStatusTip(
+		tr("Save the device configuration to a JSON file"));
+	m_pUi->actionImportConfig->setStatusTip(
+		tr("Read a JSON file and write its settings to the device"));
+	m_pUi->actionUsbHostDevices->setStatusTip(
+		tr("Assign connected USB MIDI devices to USB host ports"));
+	m_pUi->actionRedetectDevices->setStatusTip(
+		tr("Search all MIDI ports for iConnectivity devices"));
+	m_pUi->actionThemeSystem->setStatusTip(
+		tr("Follow the desktop's light or dark setting"));
+	m_pUi->actionThemeLight->setStatusTip(tr("Always use the light theme"));
+	m_pUi->actionThemeDark->setStatusTip(tr("Always use the dark theme"));
+
 	connect(this->m_pUi->actionAbout, SIGNAL(triggered()), this,
 			SLOT(openAboutDialog()));
 	connect(this->m_pUi->actionRedetectDevices, SIGNAL(triggered()), this,

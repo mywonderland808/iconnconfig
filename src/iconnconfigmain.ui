@@ -78,6 +78,11 @@
     <property name="title">
      <string>View</string>
     </property>
+    <widget class="QMenu" name="menuPanels">
+     <property name="title">
+      <string>Panels</string>
+     </property>
+    </widget>
     <widget class="QMenu" name="menuTheme">
      <property name="title">
       <string>Theme</string>
@@ -86,6 +91,7 @@
      <addaction name="actionThemeLight"/>
      <addaction name="actionThemeDark"/>
     </widget>
+    <addaction name="menuPanels"/>
     <addaction name="menuTheme"/>
    </widget>
    <widget class="QMenu" name="menuHelp">

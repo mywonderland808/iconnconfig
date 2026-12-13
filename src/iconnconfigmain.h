@@ -4,9 +4,11 @@
 #include "devicedetection.h"
 #include "sysex/saverestore.h"
 #include "widgets/centralwidget.h"
-#include "widgets/livemonitorwidget.h"
+#include "widgets/midiactivitywidget.h"
+#include "widgets/sysexlogwidget.h"
 
 #include <QCommandLineParser>
+#include <QDockWidget>
 #include <QFile>
 #include <QLabel>
 #include <QMainWindow>
@@ -94,7 +96,10 @@ class MioMain : public QMainWindow {
 	QLabel *m_pLinkLed = nullptr;
 	QLabel *m_pUsbLed = nullptr;
 	QTimer *m_pMonitorTimer = nullptr;
-	LiveMonitorWidget *m_pLiveMonitor = nullptr;
+	MidiActivityWidget *m_pActivity = nullptr;
+	SysExLogWidget *m_pLogWidget = nullptr;
+	QDockWidget *m_pActivityDock = nullptr;
+	QDockWidget *m_pLogDock = nullptr;
 	int m_monitorTicks = 0;
 	QTranslator
 		m_translator; /*'''< contains the translations for this application*/

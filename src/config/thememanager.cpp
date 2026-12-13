@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QGuiApplication>
 #include <QPalette>
+#include <QProcess>
 #include <QSettings>
 #include <QStyle>
 #include <QStyleFactory>
@@ -10,16 +11,57 @@
 
 namespace {
 
-bool systemIsDark() {
-	Qt::ColorScheme scheme = QGuiApplication::styleHints()->colorScheme();
-	if (scheme == Qt::ColorScheme::Dark)
-		return true;
-	if (scheme == Qt::ColorScheme::Light)
+bool gnomePrefersDark(bool *available = nullptr) {
+	if (available)
+		*available = false;
+	QProcess process;
+	process.start(QStringLiteral("gsettings"),
+				  {QStringLiteral("get"),
+				   QStringLiteral("org.gnome.desktop.interface"),
+				   QStringLiteral("color-scheme")});
+	if (!process.waitForFinished(1000) || process.exitCode() != 0)
 		return false;
-	// Unknown scheme: fall back to the window text contrast.
-	QPalette defaultPalette;
-	return defaultPalette.color(QPalette::WindowText).lightness() < 128;
+	QString value = process.readAllStandardOutput().trimmed();
+	if (value != QStringLiteral("'prefer-dark'") &&
+		value != QStringLiteral("'prefer-light'") &&
+		value != QStringLiteral("'default'"))
+		return false;
+	if (available)
+		*available = true;
+	return value == QStringLiteral("'prefer-dark'");
 }
+
+void ensureGnomeMonitor() {
+	static QProcess *monitor = nullptr;
+	if (monitor)
+		return;
+	monitor = new QProcess(qApp);
+	QObject::connect(monitor, &QProcess::readyReadStandardOutput, []() {
+		const QString output =
+			QString::fromLocal8Bit(monitor->readAllStandardOutput());
+		if (output.contains(QStringLiteral("color-scheme")) &&
+			ThemeManager::mode() == ThemeManager::System)
+			ThemeManager::apply();
+	});
+	monitor->start(QStringLiteral("gsettings"),
+				   {QStringLiteral("monitor"),
+					QStringLiteral("org.gnome.desktop.interface"),
+					QStringLiteral("color-scheme")});
+}
+
+} // namespace
+
+QColor ThemeManager::mutedTextColor() {
+	const QPalette palette = QGuiApplication::palette();
+	QColor text = palette.color(QPalette::Text);
+	QColor base = palette.color(QPalette::Base);
+	// Move 25% towards the surface: darker grey on light, lighter on dark.
+	auto mix = [](int a, int b) { return (a * 3 + b) / 4; };
+	return QColor(mix(text.red(), base.red()), mix(text.green(), base.green()),
+				  mix(text.blue(), base.blue()));
+}
+
+namespace {
 
 QPalette darkPalette() {
 	QPalette p(QColor(0x1e, 0x1e, 0x1e));
@@ -71,6 +113,20 @@ void ThemeManager::apply() {
 			QStyleFactory::create(QStringLiteral("Fusion")));
 
 	Mode current = mode();
-	bool dark = (current == Dark) || (current == System && systemIsDark());
+	bool dark = (current == Dark);
+	if (current == System) {
+		bool gnomeAvailable = false;
+		bool gnomeDark = gnomePrefersDark(&gnomeAvailable);
+		if (gnomeAvailable) {
+			// GNOME's setting is authoritative; Qt's X11 theme often
+			// reports Light even when GNOME is in dark mode.
+			ensureGnomeMonitor();
+			dark = gnomeDark;
+		} else {
+			Qt::ColorScheme scheme =
+				QGuiApplication::styleHints()->colorScheme();
+			dark = (scheme == Qt::ColorScheme::Dark);
+		}
+	}
 	QGuiApplication::setPalette(dark ? darkPalette() : QPalette());
 }

@@ -15,6 +15,11 @@ class SysExLog {
 	struct Entry {
 		QDateTime time;
 		QString direction;
+		QString command;
+		QString transaction;
+		int dataLength = 0;
+		bool checksumOk = false;
+		QString summary;
 		QByteArray data;
 	};
 

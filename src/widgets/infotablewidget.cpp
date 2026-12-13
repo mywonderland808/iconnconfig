@@ -1,4 +1,5 @@
 #include "infotablewidget.h"
+#include "../config/thememanager.h"
 
 #include <QGridLayout>
 #include <QGuiApplication>
@@ -12,8 +13,8 @@ InfoTableWidget::InfoTableWidget(
 	: QWidget(parent), m_pRetSetInfos(retSetInfos) {
 
 	QGridLayout *lo = new QGridLayout();
-	const QColor mutedText =
-		QGuiApplication::palette().color(QPalette::Disabled, QPalette::Text);
+	const QColor mutedText = ThemeManager::mutedTextColor();
+	const QColor valueText = QGuiApplication::palette().color(QPalette::Text);
 
 	setLayout(lo);
 
@@ -35,12 +36,15 @@ InfoTableWidget::InfoTableWidget(
 			QTableWidgetItem *itemType = new QTableWidgetItem(
 				QString::number(static_cast<int>(infoItem)));
 
+			// Values always stay readable; read-only state is conveyed by
+			// the edit flag and tooltip, not by dimming the data.
+			value->setForeground(valueText);
 			name->setForeground(mutedText);
 			name->setFlags(name->flags() & ~Qt::ItemIsEditable);
 
 			if (!info->isItemEditable()) {
 				value->setFlags(value->flags() & ~Qt::ItemIsEditable);
-				value->setForeground(mutedText);
+				value->setToolTip(tr("Read-only value"));
 			}
 			m_pTableWidget->setItem(i, 0, name);
 			m_pTableWidget->setItem(i, 1, value);
@@ -56,10 +60,13 @@ InfoTableWidget::InfoTableWidget(
 void InfoTableWidget::setupTable() {
 	m_pTableWidget =
 		new QTableWidget(static_cast<int>(m_pRetSetInfos->size()), 3, this);
-	m_pTableWidget->setHorizontalHeaderItem(0,
-											new QTableWidgetItem(tr("Name")));
-	m_pTableWidget->setHorizontalHeaderItem(1,
-											new QTableWidgetItem(tr("Value")));
+	const QColor headerText = ThemeManager::mutedTextColor();
+	QTableWidgetItem *nameHeader = new QTableWidgetItem(tr("Name"));
+	nameHeader->setForeground(headerText);
+	m_pTableWidget->setHorizontalHeaderItem(0, nameHeader);
+	QTableWidgetItem *valueHeader = new QTableWidgetItem(tr("Value"));
+	valueHeader->setForeground(headerText);
+	m_pTableWidget->setHorizontalHeaderItem(1, valueHeader);
 	m_pTableWidget->verticalHeader()->hide();
 	m_pTableWidget->horizontalHeader()->setSectionResizeMode(
 		QHeaderView::ResizeMode::ResizeToContents);

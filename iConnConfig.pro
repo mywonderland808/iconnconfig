@@ -122,7 +122,8 @@ SOURCES +=\
     src/sysex/getusbhostmididevicedetail.cpp \
     src/sysex/retusbhostmididevicedetail.cpp \
     src/widgets/usbhostwidget.cpp \
-    src/widgets/livemonitorwidget.cpp \
+    src/widgets/midiactivitywidget.cpp \
+    src/widgets/sysexlogwidget.cpp \
     src/sysex/getmidiportroute.cpp \
     src/sysex/retsetmidiportroute.cpp \
     src/sysex/saverestore.cpp \
@@ -251,7 +252,8 @@ HEADERS  += \
     src/sysex/getusbhostmididevicedetail.h \
     src/sysex/retusbhostmididevicedetail.h \
     src/widgets/usbhostwidget.h \
-    src/widgets/livemonitorwidget.h \
+    src/widgets/midiactivitywidget.h \
+    src/widgets/sysexlogwidget.h \
     src/widgets/portdisplayhelper.h \
     src/sysex/getmidiportroute.h \
     src/sysex/retsetmidiportroute.h \
