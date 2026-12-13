@@ -378,6 +378,7 @@ void MioMain::pollLiveMonitor() {
 
 	if (!m_pActivityDock) {
 		m_pActivityDock = new QDockWidget(tr("MIDI Activity"), this);
+		m_pActivityDock->setObjectName(QStringLiteral("activityDock"));
 		m_pActivity = new MidiActivityWidget(m_pCurrentDevice,
 											 m_pActivityDock);
 		m_pActivityDock->setWidget(m_pActivity);
@@ -385,6 +386,7 @@ void MioMain::pollLiveMonitor() {
 		m_pUi->menuPanels->addAction(m_pActivityDock->toggleViewAction());
 
 		m_pLogDock = new QDockWidget(tr("SysEx Log"), this);
+		m_pLogDock->setObjectName(QStringLiteral("logDock"));
 		m_pLogWidget = new SysExLogWidget(m_pLogDock);
 		m_pLogDock->setWidget(m_pLogWidget);
 		addDockWidget(Qt::BottomDockWidgetArea, m_pLogDock);

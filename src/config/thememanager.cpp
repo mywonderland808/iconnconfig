@@ -83,7 +83,11 @@ bool gnomePrefersDark(bool *available = nullptr) {
 				   QStringLiteral("org.gnome.desktop.interface"),
 				   QStringLiteral("color-scheme")});
 	if (!process.waitForFinished(1000) || process.exitCode() != 0)
+	{
+		process.kill();
+		process.waitForFinished();
 		return false;
+	}
 	QString value = process.readAllStandardOutput().trimmed();
 	if (value != QStringLiteral("'prefer-dark'") &&
 		value != QStringLiteral("'prefer-light'") &&
