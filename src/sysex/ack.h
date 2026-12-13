@@ -7,6 +7,7 @@ class Ack : public SysExMessage {
 public:
 	Ack(Command m_Command, BYTE_VECTOR *message, Device *m_pDevice);
 	void checkResult();
+	int getResult() const { return m_cResult; }
 	int getSettingsId() { return m_Command; }
 	int getSettingsIndex() { return 0; }
 	std::string getStorableValue() { return ""; }

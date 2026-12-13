@@ -24,6 +24,26 @@ make -j$(nproc)
 `PKControls` must live in a sibling directory (`../PKControls`) because the
 qmake project includes `*.pri` files from there.
 
+## Configuration export / import
+
+The complete mio10 configuration (device name, Ethernet, global MIDI
+settings and all MIDI port names/routing/filters/remaps/USB-host
+reservations) can be saved to a JSON file and restored later:
+
+* **File > Export Configuration...** writes a snapshot to disk.
+* **File > Import Configuration...** reads it back, writes every setting
+  to the device and stores the result in flash memory.
+
+Command line equivalents (useful for backup scripts):
+
+```bash
+./iconnconfig -f backup.json --export   # export device settings
+./iconnconfig -f backup.json            # import and save to device
+```
+
+The format is versioned and records the source device's product ID and
+serial number, so a backup intended for another device is easy to spot.
+
 # newer devices
 This utility supports devices with the command version 1.0. For newer devices there is an command line utility here on codeberg: https://codeberg.org/pmatilai/mioctl
 

@@ -1,7 +1,7 @@
 #include "iconnconfigmain.h"
 #include "aboutdialog.h"
 #include "config/configuration.h"
-#include "config/qsettings-xml.h"
+#include "config/deviceconfig.h"
 #include "devicedetection.h"
 #include "sysex/communicationexception.h"
 #include "sysex/midi.h"
@@ -24,6 +24,9 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QFile>
+#include <QFileDialog>
+#include <QJsonDocument>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>
@@ -48,12 +51,7 @@ MioMain::MioMain(QCommandLineParser *parser, QWidget *parent)
 	if (parser->isSet("filename")) {
 		QString *fileName = new QString(parser->value("filename"));
 		setConfigurationFile(fileName);
-	}
-	if (m_sConfigurationFile) {
-		m_pConfiguration = new QSettings(*m_sConfigurationFile, xmlFormat);
-		m_pConfiguration->beginGroup("Test");
-		m_pConfiguration->setValue("ConfigName", "lala");
-		m_pConfiguration->endGroup();
+		m_bExportConfig = parser->isSet("export");
 	}
     connectSignals();
 	connect(qApp, &QGuiApplication::aboutToQuit, this,
@@ -64,10 +62,15 @@ MioMain::MioMain(QCommandLineParser *parser, QWidget *parent)
 #endif
 	readSettings();
 	createLanguageMenu();
-	if (readDevicesFromSettings())
+	if (readDevicesFromSettings()) {
 		openDefaultDevice();
-	else
+		if (m_bExportConfig)
+			QTimer::singleShot(100, this, &MioMain::writeConfigurtionToFile);
+		else if (m_sConfigurationFile)
+			QTimer::singleShot(100, this, &MioMain::readConfigurationFromFile);
+	} else {
 		QTimer::singleShot(100, this, SLOT(openDetectionWindow()));
+	}
 	delete parser;
 }
 
@@ -281,9 +284,51 @@ void MioMain::reinitDevice() {
 		exit(-1);
 }
 
-void MioMain::readConfigurationFromFile() {}
+void MioMain::readConfigurationFromFile() {
+	if (!m_sConfigurationFile || !m_pCurrentDevice)
+		return;
+	QFile file(*m_sConfigurationFile);
+	if (!file.open(QIODevice::ReadOnly)) {
+		std::cerr << "Cannot open configuration file: "
+				  << file.errorString().toStdString() << std::endl;
+		return;
+	}
+	QJsonParseError parseError;
+	QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
+	if (parseError.error != QJsonParseError::NoError) {
+		std::cerr << "Invalid configuration file: "
+				  << parseError.errorString().toStdString() << std::endl;
+		return;
+	}
+	QString error;
+	QStringList warnings;
+	if (!DeviceConfig::importFromJson(m_pCurrentDevice, doc.object(), error,
+									  warnings)) {
+		std::cerr << "Import failed: " << error.toStdString() << std::endl;
+		return;
+	}
+	for (const QString &warning : warnings)
+		std::cerr << "Warning: " << warning.toStdString() << std::endl;
+	reinitDevice();
+}
 
-void MioMain::writeConfigurtionToFile() {}
+void MioMain::writeConfigurtionToFile() {
+	if (!m_sConfigurationFile || !m_pCurrentDevice)
+		return;
+	QString error;
+	QJsonObject config;
+	if (!DeviceConfig::exportToJson(m_pCurrentDevice, config, error)) {
+		std::cerr << "Export failed: " << error.toStdString() << std::endl;
+		return;
+	}
+	QFile file(*m_sConfigurationFile);
+	if (!file.open(QIODevice::WriteOnly)) {
+		std::cerr << "Cannot write configuration file: "
+				  << file.errorString().toStdString() << std::endl;
+		return;
+	}
+	file.write(QJsonDocument(config).toJson(QJsonDocument::Indented));
+}
 
 void MioMain::restoreFromDevice() {
 	QMessageBox msgBox;
@@ -610,6 +655,83 @@ void MioMain::connectSignals() {
 			SLOT(openDetectionWindow()));
 	connect(this->m_pUi->actionUsbHostDevices, SIGNAL(triggered()), this,
 			SLOT(openUsbHostDialog()));
+	connect(this->m_pUi->actionExportConfig, SIGNAL(triggered()), this,
+			SLOT(exportConfiguration()));
+	connect(this->m_pUi->actionImportConfig, SIGNAL(triggered()), this,
+			SLOT(importConfiguration()));
+}
+
+void MioMain::exportConfiguration() {
+	if (!m_pCurrentDevice) {
+		QMessageBox::information(this, tr("Configuration"),
+								 tr("No device is open."));
+		return;
+	}
+	QString path = QFileDialog::getSaveFileName(
+		this, tr("Export Configuration"), QString(),
+		tr("JSON files (*.json);;All files (*)"));
+	if (path.isEmpty())
+		return;
+	QString error;
+	QJsonObject config;
+	if (!DeviceConfig::exportToJson(m_pCurrentDevice, config, error)) {
+		QMessageBox::warning(this, tr("Configuration"), error);
+		return;
+	}
+	QFile file(path);
+	if (!file.open(QIODevice::WriteOnly) ||
+		file.write(QJsonDocument(config).toJson(QJsonDocument::Indented)) < 0) {
+		QMessageBox::warning(this, tr("Configuration"),
+							 tr("Could not write %1").arg(path));
+		return;
+	}
+	QMessageBox::information(this, tr("Configuration"),
+							 tr("Configuration exported to %1.").arg(path));
+}
+
+void MioMain::importConfiguration() {
+	if (!m_pCurrentDevice) {
+		QMessageBox::information(this, tr("Configuration"),
+								 tr("No device is open."));
+		return;
+	}
+	QString path = QFileDialog::getOpenFileName(
+		this, tr("Import Configuration"), QString(),
+		tr("JSON files (*.json);;All files (*)"));
+	if (path.isEmpty())
+		return;
+	if (QMessageBox::question(
+			this, tr("Import Configuration"),
+			tr("This will overwrite the device settings and store them in "
+			   "flash memory. Continue?"),
+			QMessageBox::Ok | QMessageBox::Cancel) != QMessageBox::Ok)
+		return;
+	QFile file(path);
+	if (!file.open(QIODevice::ReadOnly)) {
+		QMessageBox::warning(this, tr("Configuration"),
+							 tr("Could not read %1").arg(path));
+		return;
+	}
+	QJsonParseError parseError;
+	QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
+	if (parseError.error != QJsonParseError::NoError) {
+		QMessageBox::warning(this, tr("Configuration"),
+							 tr("Invalid JSON: %1")
+								 .arg(parseError.errorString()));
+		return;
+	}
+	QString error;
+	QStringList warnings;
+	if (!DeviceConfig::importFromJson(m_pCurrentDevice, doc.object(), error,
+									  warnings)) {
+		QMessageBox::warning(this, tr("Configuration"), error);
+		return;
+	}
+	reinitDevice();
+	QString message = tr("Configuration imported from %1.").arg(path);
+	if (!warnings.isEmpty())
+		message += "\n\n" + warnings.join("\n");
+	QMessageBox::information(this, tr("Configuration"), message);
 }
 
 void MioMain::openUsbHostDialog() {

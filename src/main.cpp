@@ -41,6 +41,11 @@ int main(int argc, char *argv[]) {
 		QCoreApplication::translate("main", "filename to read settings from."),
 		"filename");
 	parser->addOption(filenameOption);
+	QCommandLineOption exportOption(
+		QStringList() << "export",
+		QCoreApplication::translate("main",
+									"with -f: export device settings to the file instead of importing"));
+	parser->addOption(exportOption);
 
 	// Process the actual command line arguments given by the user
 	parser->process(app);

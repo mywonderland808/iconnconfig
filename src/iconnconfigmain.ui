@@ -52,6 +52,9 @@
     <property name="title">
      <string>File</string>
     </property>
+    <addaction name="actionExportConfig"/>
+    <addaction name="actionImportConfig"/>
+    <addaction name="separator"/>
     <addaction name="actionQuit"/>
    </widget>
    <widget class="QMenu" name="menuDevice">
@@ -91,6 +94,16 @@
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
+  <action name="actionExportConfig">
+   <property name="text">
+    <string>Export Configuration...</string>
+   </property>
+  </action>
+  <action name="actionImportConfig">
+   <property name="text">
+    <string>Import Configuration...</string>
+   </property>
+  </action>
   <action name="actionQuit">
    <property name="text">
     <string>Quit</string>

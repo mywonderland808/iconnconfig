@@ -53,6 +53,7 @@ class SysExMessage {
 	virtual BYTE_VECTOR *getMIDISysExMessage();
 	std::string getDataAsString();
 	long getDataAsLong();
+	const BYTE_VECTOR *getData() const { return m_pData.get(); }
 	Command parseAnswer(BYTE_VECTOR *m_pAnswer);
 	SysExMessage *getAnswer();
 	std::shared_ptr<SysExMessage> getAnswerSmart();

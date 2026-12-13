@@ -39,6 +39,8 @@ class MioMain : public QMainWindow {
   protected slots:
 	void slotLanguageChanged(QAction *action);
 	void openUsbHostDialog();
+	void exportConfiguration();
+	void importConfiguration();
 
   private:
 	// methods
@@ -76,9 +78,8 @@ class MioMain : public QMainWindow {
 		m_DockWidgetAreasMap;
 	QString m_sTitle;
 	QString *m_sConfigurationFile = nullptr;
+	bool m_bExportConfig = false;
 	Device *m_pCurrentDevice = nullptr;
-
-	QSettings *m_pConfiguration = nullptr;
 
 	QActionGroup *m_pDevicesGroup = nullptr;
 	QTranslator

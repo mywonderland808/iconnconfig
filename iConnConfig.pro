@@ -70,6 +70,7 @@ SOURCES +=\
     src/sysex/midi.cpp \
     src/devicedetection.cpp \
     src/config/configuration.cpp \
+    src/config/deviceconfig.cpp \
     src/devicedetectionprocessor.cpp \
     src/sysex/retmixerinputcontrol.cpp \
     src/sysex/retmixermetervalue.cpp \
@@ -230,6 +231,7 @@ HEADERS  += \
     src/widgets/multiinfolistentry.h \
     src/widgets/controls/portbutton.h \
     src/widgets/portroutingwidget.h \
+    src/config/deviceconfig.h \
     src/sysex/getmidiportinfo.h \
     src/sysex/getmidiportdetail.h \
     src/sysex/retsetmidiportdetail.h \
