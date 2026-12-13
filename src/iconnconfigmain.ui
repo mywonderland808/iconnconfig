@@ -67,6 +67,7 @@
      </property>
     </widget>
     <addaction name="actionRedetectDevices"/>
+    <addaction name="actionUsbHostDevices"/>
     <addaction name="separator"/>
     <addaction name="menuSelect"/>
    </widget>
@@ -119,6 +120,14 @@
   <action name="actionRedetectDevices">
    <property name="text">
     <string>Redetect Devices</string>
+   </property>
+  </action>
+  <action name="actionUsbHostDevices">
+   <property name="text">
+    <string>USB Host Devices...</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+U</string>
    </property>
   </action>
   <action name="actionLanguage">

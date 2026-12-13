@@ -38,6 +38,7 @@ class MioMain : public QMainWindow {
 
   protected slots:
 	void slotLanguageChanged(QAction *action);
+	void openUsbHostDialog();
 
   private:
 	// methods

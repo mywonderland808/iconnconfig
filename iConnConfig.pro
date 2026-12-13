@@ -108,6 +108,11 @@ SOURCES +=\
     src/widgets/controls/portbutton.cpp \
     src/widgets/portroutingwidget.cpp \
     src/sysex/getmidiportinfo.cpp \
+    src/sysex/getmidiportdetail.cpp \
+    src/sysex/retsetmidiportdetail.cpp \
+    src/sysex/getusbhostmididevicedetail.cpp \
+    src/sysex/retusbhostmididevicedetail.cpp \
+    src/widgets/usbhostwidget.cpp \
     src/sysex/getmidiportroute.cpp \
     src/sysex/retsetmidiportroute.cpp \
     src/sysex/saverestore.cpp \
@@ -226,6 +231,11 @@ HEADERS  += \
     src/widgets/controls/portbutton.h \
     src/widgets/portroutingwidget.h \
     src/sysex/getmidiportinfo.h \
+    src/sysex/getmidiportdetail.h \
+    src/sysex/retsetmidiportdetail.h \
+    src/sysex/getusbhostmididevicedetail.h \
+    src/sysex/retusbhostmididevicedetail.h \
+    src/widgets/usbhostwidget.h \
     src/widgets/portdisplayhelper.h \
     src/sysex/getmidiportroute.h \
     src/sysex/retsetmidiportroute.h \

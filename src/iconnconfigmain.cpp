@@ -14,6 +14,7 @@
 #include "widgets/deviceinfowidget.h"
 #include "widgets/multiinfowidget.h"
 #include "widgets/portswidget.h"
+#include "widgets/usbhostwidget.h"
 
 #include <cerrno>   // for errno
 #include <csignal>  // for sigaction()
@@ -23,6 +24,7 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QEventLoop>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>
@@ -602,6 +604,23 @@ void MioMain::connectSignals() {
 			SLOT(openAboutDialog()));
 	connect(this->m_pUi->actionRedetectDevices, SIGNAL(triggered()), this,
 			SLOT(openDetectionWindow()));
+	connect(this->m_pUi->actionUsbHostDevices, SIGNAL(triggered()), this,
+			SLOT(openUsbHostDialog()));
+}
+
+void MioMain::openUsbHostDialog() {
+	if (!m_pCurrentDevice) {
+		QMessageBox::information(this, tr("USB Host Devices"),
+								 tr("No device is open."));
+		return;
+	}
+	auto *widget = new UsbHostWidget(m_pCurrentDevice, this);
+	widget->setWindowModality(Qt::WindowModal);
+	widget->setAttribute(Qt::WA_DeleteOnClose, true);
+	QEventLoop loop;
+	connect(widget, &QWidget::destroyed, &loop, &QEventLoop::quit);
+	widget->show();
+	loop.exec();
 }
 
 void switchTranslator(QTranslator &translator, const QString &filename) {
